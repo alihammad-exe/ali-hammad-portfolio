@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <!--
+    GitHub Pages 404 Fallback
+    Restores the user's saved theme (dark, bright, starry, or cyberpunk)
+    and offers a clean return link to the portfolio root.
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | Ali Hammad</title>
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    (function () {
+      var themes = ["dark", "bright", "starry", "cyberpunk"];
+      var pick = themes[Math.floor(Math.random() * themes.length)];
+      document.documentElement.setAttribute("data-theme", pick);
+    })();
+  </script>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="prose">
+      <h1 class="entry-title">404 — Page not found</h1>
+      <p>
+        The requested path does not exist on this domain. Return to Ali Hammad's portfolio to browse projects, research, and experience.
+      </p>
+      <p>
+        <a class="wavy-link" href="./">← Return to Portfolio</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

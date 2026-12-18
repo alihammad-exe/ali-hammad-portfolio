@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <!--
+    ========================================================================
+    DOCUMENT METADATA, FONTS & STYLESHEETS (index.html)
+    ========================================================================
+    Loads Inter (body & headings) and JetBrains Mono (technical brackets,
+    dates, and code metadata), followed by:
+      1. css/themes.css -> Color tokens for every theme
+      2. css/styles.css -> Layout, wavy links, and tab transitions
+    ========================================================================
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#0d1015" />
+  <meta
+    name="description"
+    content="Portfolio, public GitHub projects, research notes, and open-source work of Ali Hammad."
+  />
+  <title>Ali Hammad — Portfolio</title>
+
+  <!-- Google Fonts (falls back gracefully to system fonts when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!--
+    Early Random Theme Selection
+    Picks a random theme on every page open/refresh before first paint so
+    the site loads directly into the chosen theme without flashing.
+  -->
+  <script>
+    (function () {
+      var themes = ["dark", "bright", "starry", "cyberpunk"];
+      var pick = themes[Math.floor(Math.random() * themes.length)];
+      document.documentElement.setAttribute("data-theme", pick);
+    })();
+  </script>
+</head>
+<body>
+  <!--
+    Background Scene Canvases
+    Full-viewport canvases rendered behind the portfolio. Only the canvas
+    matching the active theme's `scene` in js/themes.js runs at any time.
+  -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <canvas id="cyberpunk-canvas" aria-hidden="true"></canvas>
+  <canvas id="ripple-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <!--
+      ======================================================================
+      SITE HEADER (rknastenka.com inspired)
+      ======================================================================
+      Contains:
+        1. Profile picture + Ali Hammad name & role
+        2. Direct Email & GitHub links immediately below
+        3. Dynamic Theme Switcher (populated from THEME_REGISTRY in js/themes.js)
+        4. Separate-view Tab Navigation ([About], [Projects], [Research], ...)
+      ======================================================================
+    -->
+    <header class="site-header">
+      <div class="identity-row">
+        <div class="avatar-frame">
+          <img
+            src="assets/profile.jpg"
+            alt="Portrait of Ali Hammad"
+            width="80"
+            height="80"
+          />
+        </div>
+        <div class="identity-meta">
+          <h1 id="profile-name" data-text="Ali Hammad">Ali Hammad</h1>
+          <p class="identity-role" id="profile-role">
+            B.Sc. Computer Engineering at UET Lahore · AI &amp; Systems Developer
+          </p>
+        </div>
+      </div>
+
+      <!-- Direct Email, GitHub & 30s Jazz Music control right under photo & name -->
+      <div class="contact-links" id="contact-links">
+        <a
+          id="email-link"
+          class="wavy-link"
+          href="mailto:mirza.ali.hammad.9@gmail.com"
+          aria-label="Send an email to Ali Hammad"
+        >Email</a>
+        <a
+          id="github-link"
+          class="wavy-link"
+          href="https://github.com/alihammad-exe"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open Ali Hammad's GitHub profile"
+        >GitHub</a>
+        <button
+          type="button"
+          id="music-toggle"
+          class="music-btn wavy-link"
+          aria-pressed="false"
+          aria-label="Play 3-minute atmospheric saxophone jazz"
+        >
+          <span>Music</span>
+          <svg
+            id="music-speaker"
+            class="speaker-icon"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            hidden
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Theme Switcher & Tabbed Section Navigation -->
+      <div class="controls-row">
+        <!-- Buttons injected dynamically from THEME_REGISTRY (js/themes.js) -->
+        <div
+          class="theme-switcher"
+          id="theme-switcher"
+          role="group"
+          aria-label="Color theme switcher"
+        ></div>
+
+        <!-- Separate-View Tabs: clicking opens only that section (no scrolling) -->
+        <nav class="section-nav" role="tablist" aria-label="Portfolio sections">
+          <button type="button" class="nav-tab" role="tab" data-section="about" aria-selected="true">
+            [About]
+          </button>
+          <button type="button" class="nav-tab" role="tab" data-section="projects" aria-selected="false">
+            [Projects]
+          </button>
+          <button type="button" class="nav-tab" role="tab" data-section="research" aria-selected="false">
+            [Research]
+          </button>
+          <button type="button" class="nav-tab" role="tab" data-section="contributions" aria-selected="false">
+            [Open Source]
+          </button>
+          <button type="button" class="nav-tab" role="tab" data-section="experience" aria-selected="false">
+            [Experience]
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!--
+      ======================================================================
+      SEPARATE SECTION VIEWS
+      ======================================================================
+      Only the active section (`is-active`) is visible at a time. Clicking any
+      tab in the header swaps views in place without scrolling down.
+      ======================================================================
+    -->
+
+    <!-- View 1: About Me -->
+    <section id="about" class="portfolio-section is-active" role="tabpanel">
+      <div class="section-heading">
+        <h2>About Me</h2>
+      </div>
+      <div class="prose" id="about-content"></div>
+    </section>
+
+    <!-- View 2: My Projects -->
+    <section id="projects" class="portfolio-section" role="tabpanel">
+      <div class="section-heading">
+        <h2>My Projects</h2>
+      </div>
+      <p class="repos-intro" id="repos-banner"></p>
+      <div class="entries-list" id="projects-list"></div>
+    </section>
+
+    <!-- View 3: Research -->
+    <section id="research" class="portfolio-section" role="tabpanel">
+      <div class="section-heading">
+        <h2>Research</h2>
+      </div>
+      <div class="entries-list" id="research-list"></div>
+    </section>
+
+    <!-- View 4: Public & Open Source Contributions -->
+    <section id="contributions" class="portfolio-section" role="tabpanel">
+      <div class="section-heading">
+        <h2>Public &amp; Open Source Contributions</h2>
+      </div>
+      <div class="entries-list" id="contributions-list"></div>
+    </section>
+
+    <!-- View 5: Experience -->
+    <section id="experience" class="portfolio-section" role="tabpanel">
+      <div class="section-heading">
+        <h2>Experience</h2>
+      </div>
+      <div class="entries-list" id="experience-list"></div>
+    </section>
+
+    <!--
+      Site Footer
+      Simple closing line showing ownership and active theme.
+    -->
+    <footer class="site-footer">
+      <span id="footer-stamp">Ali Hammad · 2026</span>
+      <span id="footer-theme-label">Theme: Dark</span>
+    </footer>
+  </main>
+
+  <!--
+    Modular JavaScript Files (loaded in dependency order)
+      1. js/themes.js    -> Theme registry (add new themes here)
+      2. js/data.js      -> Content & GitHub projects/research data
+      3. js/starfield.js -> Animated night sky engine (Starry theme)
+      4. js/cyberpunk.js -> Blade Runner neon rain engine (Cyberpunk theme)
+      5. js/jazz.js      -> 3-minute atmospheric saxophone engine (Music control)
+      6. js/ripple.js    -> Subtle water-drop click ripple overlay (all themes)
+      7. js/app.js       -> Tab router, theme engine, and DOM renderer
+  -->
+  <script src="js/themes.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/starfield.js" defer></script>
+  <script src="js/cyberpunk.js" defer></script>
+  <script src="js/jazz.js" defer></script>
+  <script src="js/ripple.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
