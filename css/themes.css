@@ -1,0 +1,203 @@
+/*
+ * ============================================================================
+ * THEME VARIABLES & SCENE TOKENS (css/themes.css)
+ * ============================================================================
+ * Controls all colors, grid patterns, glass surfaces, borders, and subtle
+ * atmosphere overlays for each theme via `<html data-theme="...">`.
+ * All text tokens meet or exceed WCAG AA (>= 4.5:1) contrast.
+ *
+ * HOW TO ADD A NEW THEME IN THE FUTURE:
+ *   1. Copy any `[data-theme="..."]` block below and rename it to your new
+ *      theme ID (for example: `[data-theme="forest"]`).
+ *   2. Customize the CSS variables inside that block.
+ *   3. Register the same theme ID in `js/themes.js` inside `THEME_REGISTRY`.
+ * ============================================================================
+ */
+
+/*
+ * ----------------------------------------------------------------------------
+ * 1. DARK THEME (Minimal & Simple)
+ * ----------------------------------------------------------------------------
+ * Clean, distraction-free dark developer notebook aesthetic (rknastenka-style).
+ * Zero grid clutter, zero glow, high-contrast readable typography.
+ */
+:root,
+[data-theme="dark"] {
+  --bg-page: #0d1015;
+  --bg-surface: #151a23;
+  --bg-surface-hover: #1b222e;
+  --bg-shell: transparent;
+  --shell-border: transparent;
+  --shell-shadow: none;
+  --shell-blur: 0px;
+
+  /* Grid disabled for a simple, quiet dark theme */
+  --grid-line: transparent;
+  --grid-line-major: transparent;
+
+  --text-primary: #e6edf3;
+  --text-secondary: #b4becb;
+  --text-muted: #8b95a5; /* ~6.3:1 contrast on #0d1015 */
+
+  --accent: #7aa2f7;
+  --accent-secondary: #9ece6a;
+  --accent-soft: rgba(122, 162, 247, 0.14);
+  --accent-text-glow: none;
+
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(122, 162, 247, 0.45);
+  --avatar-ring: rgba(255, 255, 255, 0.2);
+
+  /* Subtle name glitch chromatic pair */
+  --glitch-a: #7aa2f7;
+  --glitch-b: #9ece6a;
+  --glitch-opacity: 0.58;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 2. BRIGHT THEME (MakingSoftware Blueprint Paper)
+ * ----------------------------------------------------------------------------
+ * Inspired by Dan Hollick's makingsoftware.com engineering manual:
+ * crisp drafting-paper surface, subtle cobalt blueprint grid, and dark ink.
+ */
+[data-theme="bright"] {
+  --bg-page: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f1f5f9;
+  --bg-shell: transparent;
+  --shell-border: transparent;
+  --shell-shadow: none;
+  --shell-blur: 0px;
+
+  /* Dual-scale cobalt blueprint drafting grid (light paper only) */
+  --grid-line: rgba(29, 78, 216, 0.045);
+  --grid-line-major: rgba(29, 78, 216, 0.095);
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #4b5563; /* ~7.1:1 contrast on #f7f8fa */
+
+  --accent: #1d4ed8;
+  --accent-secondary: #0284c7;
+  --accent-soft: rgba(29, 78, 216, 0.1);
+  --accent-text-glow: none;
+
+  --border-color: rgba(17, 24, 39, 0.12);
+  --border-strong: rgba(29, 78, 216, 0.4);
+  --avatar-ring: rgba(29, 78, 216, 0.35);
+
+  /* Blueprint registration-shift glitch pair */
+  --glitch-a: #1d4ed8;
+  --glitch-b: #0ea5e9;
+  --glitch-opacity: 0.48;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 3. STARRY SKY THEME (Deep-Space Obsidian Glass)
+ * ----------------------------------------------------------------------------
+ * Harmonizes with the astrophotography canvas (js/starfield.js): deep navy
+ * cosmos, translucent reading scrim for crisp WCAG AA prose contrast, and
+ * whisper-thin starlight silver/blue borders.
+ */
+[data-theme="starry"] {
+  --bg-page: #02040a;
+  --bg-surface: rgba(8, 14, 30, 0.82);
+  --bg-surface-hover: rgba(14, 24, 48, 0.9);
+  --bg-shell: rgba(3, 6, 16, 0.56);
+  --bg-shell-fallback: rgba(4, 8, 18, 0.86);
+  --shell-border: rgba(191, 217, 255, 0.14);
+  --shell-shadow: 0 20px 56px rgba(0, 0, 0, 0.45);
+  --shell-blur: 8px;
+
+  --grid-line: transparent;
+  --grid-line-major: transparent;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #d4deec;
+  --text-muted: #9eb0c9; /* ~8.5:1 contrast on #02040a */
+
+  --accent: #ffe07d;
+  --accent-secondary: #bfd9ff;
+  --accent-soft: rgba(191, 217, 255, 0.12);
+  --accent-text-glow: 0 0 12px rgba(191, 217, 255, 0.32);
+
+  --border-color: rgba(191, 217, 255, 0.16);
+  --border-strong: rgba(255, 224, 125, 0.48);
+  --avatar-ring: rgba(191, 217, 255, 0.45);
+
+  /* Starlight prism glitch pair */
+  --glitch-a: #ffe07d;
+  --glitch-b: #bfd9ff;
+  --glitch-opacity: 0.65;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 4. CYBERPUNK THEME (Blade Runner 2049 / Neo-Tokyo Rain Noir)
+ * ----------------------------------------------------------------------------
+ * Anchored in deep midnight-teal obsidian (#02050c), Blade Runner sodium-amber
+ * (#ff9e2c), cyan-teal (#00e5ff), and subtle Tokyo crimson (#ff2a6d) hints.
+ * Smoked-glass reading scrim keeps Inter / JetBrains Mono razor sharp over rain.
+ */
+[data-theme="cyberpunk"] {
+  --bg-page: #02050c;
+  --bg-surface: rgba(7, 14, 26, 0.84);
+  --bg-surface-hover: rgba(12, 24, 40, 0.92);
+  --bg-shell: rgba(3, 8, 16, 0.64);
+  --bg-shell-fallback: rgba(4, 8, 18, 0.88);
+  --shell-border: rgba(0, 229, 255, 0.18);
+  --shell-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+  --shell-blur: 10px;
+
+  --grid-line: transparent;
+  --grid-line-major: transparent;
+
+  --text-primary: #f6efe6;
+  --text-secondary: #d8c8b8;
+  --text-muted: #b09e8e; /* ~7.5:1 contrast on #02050c */
+
+  --accent: #ff9e2c;
+  --accent-secondary: #00e5ff;
+  --accent-crimson: #ff2a6d;
+  --accent-soft: rgba(255, 158, 44, 0.14);
+  --accent-text-glow: 0 0 10px rgba(255, 158, 44, 0.36);
+
+  --border-color: rgba(0, 229, 255, 0.2);
+  --border-strong: rgba(255, 158, 44, 0.62);
+  --avatar-ring: #ff9e2c;
+
+  /* Blade Runner amber / holo-cyan glitch pair */
+  --glitch-a: #ff9e2c;
+  --glitch-b: #00e5ff;
+  --glitch-opacity: 0.88;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 5. SUBTLE CSS CRT SCANLINES & VIGNETTE (Cyberpunk Only — Zero JS Loop)
+ * ----------------------------------------------------------------------------
+ * Uses a single fixed pseudo-element behind UI controls with pointer-events: none
+ * so readability stays crisp and zero per-pixel JavaScript overhead occurs.
+ */
+[data-theme="cyberpunk"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(0, 0, 0, 0.085) 3px,
+      rgba(0, 0, 0, 0.085) 4px
+    ),
+    radial-gradient(
+      ellipse at center,
+      rgba(2, 5, 12, 0) 48%,
+      rgba(2, 5, 12, 0.56) 100%
+    );
+}

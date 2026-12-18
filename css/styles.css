@@ -1,0 +1,1011 @@
+/*
+ * ============================================================================
+ * CORE PORTFOLIO STYLESHEET (css/styles.css)
+ * ============================================================================
+ * Clean, text-first editorial layout blending rknastenka.com simplicity with
+ * makingsoftware.com typography and crisp wavy underline micro-interactions.
+ * ============================================================================
+ */
+
+/*
+ * ----------------------------------------------------------------------------
+ * 1. Base Reset, Easing Blueprint & Typography Stack
+ * ----------------------------------------------------------------------------
+ * Defines GPU-friendly easing curves (Emil Kowalski's easing blueprint) and
+ * loads Inter + JetBrains Mono.
+ */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-y: scroll; /* Prevents horizontal layout shift when switching tabs */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 28px 16px 40px;
+  background-color: var(--bg-page);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-major) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 2. Background Scene Canvases (Starry Sky & Cyberpunk Blade Runner Rain)
+ * ----------------------------------------------------------------------------
+ * Fixed behind page content; only the canvas matching the active theme fades
+ * into view using GPU-composited opacity.
+ */
+#starfield,
+#cyberpunk-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out-cubic);
+}
+
+[data-theme="starry"] #starfield {
+  opacity: 1;
+}
+
+[data-theme="cyberpunk"] #cyberpunk-canvas {
+  opacity: 1;
+}
+
+/* Global subtle water-drop click ripple layer (never blocks interactions) */
+#ripple-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #starfield,
+  #cyberpunk-canvas {
+    transition: none;
+  }
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 3. Main Editorial Layout Shell (Identical Geometry Across ALL Themes)
+ * ----------------------------------------------------------------------------
+ * Locks margin, padding, border width, and radius identically for dark,
+ * bright, starry, and cyberpunk so text NEVER shifts when switching themes.
+ */
+.page-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 40px 32px 56px;
+  border: 1px solid var(--shell-border);
+  border-radius: 8px;
+  background-color: var(--bg-shell);
+  box-shadow: var(--shell-shadow);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+/* Solid dark fallback when backdrop-filter is unsupported */
+[data-theme="starry"] .page-shell,
+[data-theme="cyberpunk"] .page-shell {
+  background-color: var(--bg-shell-fallback);
+}
+
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  [data-theme="starry"] .page-shell,
+  [data-theme="cyberpunk"] .page-shell {
+    background-color: var(--bg-shell);
+    -webkit-backdrop-filter: blur(var(--shell-blur));
+    backdrop-filter: blur(var(--shell-blur));
+  }
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 4. Link Styling & MakingSoftware-Inspired Wavy Underline
+ * ----------------------------------------------------------------------------
+ * Links default to a clean underline; `.wavy-link` uses a subtle SVG wave
+ * stroke that highlights smoothly on hover without infinite loops.
+ */
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.15s ease;
+}
+
+a:hover {
+  opacity: 0.85;
+}
+
+.wavy-link {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+  padding-bottom: 4px;
+}
+
+.wavy-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background-color: currentColor;
+  opacity: 0.5;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='4' viewBox='0 0 20 4'%3E%3Cpath d='M0 2 Q 5 0, 10 2 T 20 2' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 4px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='4' viewBox='0 0 20 4'%3E%3Cpath d='M0 2 Q 5 0, 10 2 T 20 2' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 4px;
+  transition: opacity 0.2s ease, -webkit-mask-position-x 0.3s ease, mask-position-x 0.3s ease;
+}
+
+.wavy-link:hover {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wavy-link:hover::after {
+    opacity: 1;
+    -webkit-mask-position-x: 8px;
+    mask-position-x: 8px;
+  }
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 5. Site Header (Profile Photo, Name, Email + GitHub, Themes, Tab Nav)
+ * ----------------------------------------------------------------------------
+ */
+.site-header {
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--border-color);
+  animation: headerEnter 240ms var(--ease-out-cubic);
+}
+
+@keyframes headerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    animation: none;
+  }
+}
+
+.identity-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.avatar-frame {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--avatar-ring);
+  background: var(--bg-surface);
+  transition: transform 180ms var(--ease-out-cubic), border-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatar-frame:hover {
+    transform: scale(1.03);
+  }
+}
+
+.avatar-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.identity-meta h1 {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+/*
+ * Global Subtle Name Glitch (All Themes — Token-Driven)
+ * Keeps "Ali Hammad" crystal-clear ~93% of the time with a delicate chromatic
+ * micro-slice every ~6s tuned to each theme's `--glitch-a`, `--glitch-b`, and
+ * `--glitch-opacity` tokens in css/themes.css.
+ */
+.identity-meta h1[data-text]::before,
+.identity-meta h1[data-text]::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.identity-meta h1[data-text]::before {
+  color: var(--glitch-a, #7aa2f7);
+  animation: nameGlitchA 6.4s infinite;
+}
+
+.identity-meta h1[data-text]::after {
+  color: var(--glitch-b, #9ece6a);
+  animation: nameGlitchB 6.4s infinite;
+}
+
+/* Slightly livelier micro-glitch cadence on Cyberpunk + subtle bulb flicker */
+[data-theme="cyberpunk"] .identity-meta h1[data-text]::before {
+  animation-duration: 5.0s;
+}
+
+[data-theme="cyberpunk"] .identity-meta h1[data-text]::after {
+  animation-duration: 5.0s;
+}
+
+[data-theme="cyberpunk"] .avatar-frame {
+  animation: cyberBulbFlicker 6.5s infinite;
+}
+
+/* Crisp one-shot micro-slice shimmer on desktop hover */
+@media (hover: hover) and (pointer: fine) {
+  .identity-meta h1[data-text]:hover::before {
+    animation: nameGlitchHoverA 420ms ease-out 1;
+  }
+
+  .identity-meta h1[data-text]:hover::after {
+    animation: nameGlitchHoverB 420ms ease-out 1;
+  }
+}
+
+@keyframes nameGlitchA {
+  0%, 91%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0);
+  }
+  92.2% {
+    opacity: var(--glitch-opacity, 0.6);
+    transform: translateX(-1.5px);
+    clip-path: inset(12% 0 60% 0);
+  }
+  93.8% {
+    opacity: calc(var(--glitch-opacity, 0.6) * 0.85);
+    transform: translateX(1.8px);
+    clip-path: inset(54% 0 18% 0);
+  }
+  95.4% {
+    opacity: var(--glitch-opacity, 0.6);
+    transform: translateX(-1px);
+    clip-path: inset(28% 0 44% 0);
+  }
+  97% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nameGlitchB {
+  0%, 91%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0);
+  }
+  92.8% {
+    opacity: calc(var(--glitch-opacity, 0.6) * 0.9);
+    transform: translateX(1.8px);
+    clip-path: inset(46% 0 24% 0);
+  }
+  94.4% {
+    opacity: calc(var(--glitch-opacity, 0.6) * 0.78);
+    transform: translateX(-1.5px);
+    clip-path: inset(16% 0 62% 0);
+  }
+  96% {
+    opacity: var(--glitch-opacity, 0.6);
+    transform: translateX(1px);
+    clip-path: inset(66% 0 10% 0);
+  }
+  97.6% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nameGlitchHoverA {
+  0%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 0 0); }
+  25% { opacity: var(--glitch-opacity, 0.6); transform: translateX(-1.6px); clip-path: inset(14% 0 56% 0); }
+  55% { opacity: calc(var(--glitch-opacity, 0.6) * 0.8); transform: translateX(1.5px); clip-path: inset(52% 0 18% 0); }
+  80% { opacity: 0; transform: translateX(0); }
+}
+
+@keyframes nameGlitchHoverB {
+  0%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 0 0); }
+  30% { opacity: calc(var(--glitch-opacity, 0.6) * 0.9); transform: translateX(1.6px); clip-path: inset(48% 0 20% 0); }
+  62% { opacity: calc(var(--glitch-opacity, 0.6) * 0.75); transform: translateX(-1.4px); clip-path: inset(18% 0 58% 0); }
+  86% { opacity: 0; transform: translateX(0); }
+}
+
+@keyframes cyberBulbFlicker {
+  0%, 44%, 46%, 48%, 84%, 86%, 100% {
+    opacity: 1;
+  }
+  45%, 85% {
+    opacity: 0.62;
+  }
+  47% {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity-meta h1[data-text]::before,
+  .identity-meta h1[data-text]::after,
+  [data-theme="cyberpunk"] .avatar-frame {
+    animation: none;
+  }
+}
+
+.identity-role {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+/* Direct Email, GitHub & Music controls immediately under avatar & name */
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+.music-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0 0 4px;
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 150ms ease, transform 100ms var(--ease-out-cubic);
+}
+
+.music-btn:active {
+  transform: scale(0.97);
+}
+
+.speaker-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  animation: speakerPop 180ms var(--ease-out-cubic);
+}
+
+.speaker-icon[hidden] {
+  display: none;
+}
+
+@keyframes speakerPop {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speaker-icon {
+    animation: none;
+  }
+}
+
+/* Theme switcher & separate-view navigation controls */
+.controls-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.theme-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+
+.theme-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 100ms var(--ease-out-cubic);
+}
+
+.theme-btn:active {
+  transform: scale(0.97);
+}
+
+.theme-btn:hover {
+  color: var(--text-primary);
+}
+
+.theme-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--border-strong);
+  font-weight: 600;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 6. Tabbed View Navigation ([About] [Projects] [Research] ...)
+ * ----------------------------------------------------------------------------
+ * Switches sections in-place as distinct views instead of scrolling down.
+ */
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.nav-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 3px 0;
+  margin: 0;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85rem;
+  position: relative;
+  transition: color 150ms ease, transform 100ms var(--ease-out-cubic);
+}
+
+.nav-tab:active {
+  transform: scale(0.97);
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+}
+
+.nav-tab[aria-selected="true"] {
+  color: var(--accent);
+  font-weight: 600;
+  text-shadow: var(--accent-text-glow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="starry"] .wavy-link:hover,
+  [data-theme="cyberpunk"] .wavy-link:hover {
+    text-shadow: var(--accent-text-glow);
+  }
+
+  [data-theme="cyberpunk"] .theme-btn:hover,
+  [data-theme="cyberpunk"] .writeup-toggle:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+.nav-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: tabRuleIn 200ms var(--ease-out-quart);
+}
+
+@keyframes tabRuleIn {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-tab,
+  .nav-tab[aria-selected="true"]::after {
+    animation: none;
+    transition: none;
+  }
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 7. Active Section View & Theme-Specific Entrance Transitions
+ * ----------------------------------------------------------------------------
+ * Only the currently selected section (`is-active`) is displayed.
+ * Bright draws a crisp blueprint rule; Cyberpunk runs a Blade Runner HUD
+ * scanner sweep across the heading divider.
+ */
+.portfolio-section {
+  display: none;
+  margin-bottom: 36px;
+}
+
+.portfolio-section.is-active {
+  display: block;
+  will-change: transform, opacity;
+  animation: viewFadeIn 210ms var(--ease-out-cubic);
+}
+
+[data-theme="cyberpunk"] .portfolio-section.is-active {
+  animation: hudViewIn 240ms var(--ease-out-expo);
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hudViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.section-heading {
+  position: relative;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Bright blueprint rule & Cyberpunk Blade Runner scanner sweep */
+[data-theme="bright"] .portfolio-section.is-active .section-heading::after,
+[data-theme="cyberpunk"] .portfolio-section.is-active .section-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: headingRuleDraw 280ms var(--ease-out-expo) forwards;
+}
+
+[data-theme="cyberpunk"] .portfolio-section.is-active .section-heading::after {
+  height: 2px;
+  animation: cyberScannerSweep 290ms var(--ease-out-expo) forwards;
+}
+
+@keyframes headingRuleDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cyberScannerSweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-section.is-active,
+  [data-theme="cyberpunk"] .portfolio-section.is-active,
+  [data-theme="bright"] .portfolio-section.is-active .section-heading::after,
+  [data-theme="cyberpunk"] .portfolio-section.is-active .section-heading::after {
+    animation: none;
+  }
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 8. About Me & Intro Copy
+ * ----------------------------------------------------------------------------
+ */
+.prose p {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+}
+
+.prose-lead {
+  font-size: 1.04rem;
+  color: var(--text-primary) !important;
+}
+
+.stack-line {
+  margin-top: 18px;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.repos-intro {
+  margin: 0 0 18px;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 9. Clean Editorial Entry List (Projects, Research, Open Source, Experience)
+ * ----------------------------------------------------------------------------
+ * Uses generous spacing and hairline bottom dividers rather than nested boxes.
+ */
+.entries-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.entry-item {
+  position: relative;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Blade Runner HUD left-edge reticle indicator on hover (pointer devices only) */
+[data-theme="cyberpunk"] .entry-item::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  background: var(--accent-secondary);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 160ms var(--ease-out-cubic);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="cyberpunk"] .entry-item:hover {
+    border-bottom-color: rgba(0, 229, 255, 0.36);
+  }
+
+  [data-theme="cyberpunk"] .entry-item:hover::before {
+    transform: scaleY(1);
+  }
+
+  [data-theme="starry"] .entry-item:hover {
+    border-bottom-color: rgba(255, 224, 125, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="cyberpunk"] .entry-item::before {
+    transition: none;
+  }
+}
+
+.entry-item:first-child {
+  padding-top: 4px;
+}
+
+.entry-item:last-child {
+  border-bottom: none;
+}
+
+.entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 6px;
+}
+
+.entry-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.entry-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.entry-desc {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.entry-stack {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.entry-actions a {
+  transition: opacity 150ms ease, transform 150ms var(--ease-out-cubic);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entry-actions a:hover {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-actions a {
+    transition: none;
+  }
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 10. Expandable Research Write-Up Drawer
+ * ----------------------------------------------------------------------------
+ * Keeps long-form paper notes collapsed until the reader opens them.
+ */
+.writeup-toggle {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms var(--ease-out-cubic);
+}
+
+.writeup-toggle:active {
+  transform: scale(0.97);
+}
+
+.writeup-toggle:hover {
+  background: var(--accent-soft);
+}
+
+.research-writeup {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  animation: drawerEnter 190ms var(--ease-out-cubic);
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writeup-toggle,
+  .research-writeup {
+    animation: none;
+    transition: none;
+  }
+}
+
+.research-writeup p {
+  margin: 0 0 10px;
+}
+
+.research-writeup p:last-child {
+  margin-bottom: 0;
+}
+
+/*
+ * ----------------------------------------------------------------------------
+ * 11. Site Footer, Responsive & Reduced Motion Rules
+ * ----------------------------------------------------------------------------
+ */
+.site-footer {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Unified mobile breakpoint (applies identically to ALL 4 themes) */
+@media (max-width: 640px) {
+  body {
+    padding: 12px 10px 28px;
+    font-size: 15px;
+  }
+
+  .page-shell {
+    padding: 26px 18px 40px;
+    border-radius: 8px;
+  }
+
+  [data-theme="starry"],
+  [data-theme="cyberpunk"] {
+    --shell-blur: 6px;
+  }
+
+  .identity-row {
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar-frame {
+    width: 64px;
+    height: 64px;
+  }
+
+  .identity-meta h1 {
+    font-size: 1.48rem;
+  }
+
+  .identity-role {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .theme-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .theme-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    text-align: center;
+    padding: 6px 8px;
+  }
+
+  .section-nav {
+    gap: 6px 12px;
+  }
+
+  .nav-tab {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .entry-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-shell,
+  .portfolio-section.is-active {
+    animation: none;
+    transition: none;
+  }
+}
