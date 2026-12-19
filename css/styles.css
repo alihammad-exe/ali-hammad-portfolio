@@ -444,52 +444,60 @@ a:hover {
 }
 
 /*
- * Winter Arc — Smooth Cartoonish Snow Collecting on "Ali Hammad"
- * Endless silky loop where fluffy rounded snowdrifts gradually settle and
- * pile up along the top edge of the name, gently plump up, then softly melt
- * away before fresh snow collects again (GPU-composited, zero layout shift).
+ * Winter Arc — Fine snow falling onto a settled name snowcap.
+ * The cap builds once while a lightweight, transform-only flurry loops above it.
  */
 [data-theme="winter-arc"] .identity-meta h1[data-text] {
   animation: winterFreezeBase 6.8s ease-in-out infinite;
   color: #f0f8ff;
 }
 
-/* Soft fluffy scalloped snowcap mound growing along the top edge of the name */
+/* An irregular, softly shaded ridge settles along the tops of the letters. */
 [data-theme="winter-arc"] .identity-meta h1[data-text]::before {
   content: "";
   position: absolute;
-  left: -3px;
-  right: -3px;
-  top: -7px;
-  height: 11px;
+  left: -1px;
+  right: -1px;
+  top: -4px;
+  height: 10px;
   pointer-events: none;
   opacity: 0;
-  border-radius: 999px;
   background:
-    radial-gradient(ellipse 20px 8px at 14% 72%, #ffffff 68%, rgba(219, 240, 255, 0.92) 86%, transparent 100%),
-    radial-gradient(ellipse 26px 10px at 36% 68%, #ffffff 70%, rgba(219, 240, 255, 0.94) 88%, transparent 100%),
-    radial-gradient(ellipse 22px 9px at 60% 72%, #ffffff 68%, rgba(219, 240, 255, 0.92) 86%, transparent 100%),
-    radial-gradient(ellipse 24px 10px at 84% 70%, #ffffff 70%, rgba(219, 240, 255, 0.94) 88%, transparent 100%);
+    radial-gradient(ellipse 10px 5px at 4% 100%, #fff 60%, rgba(219, 240, 255, 0.88) 84%, transparent 100%),
+    radial-gradient(ellipse 7px 4px at 12% 100%, #fff 61%, rgba(219, 240, 255, 0.9) 84%, transparent 100%),
+    radial-gradient(ellipse 13px 6px at 23% 100%, #fff 62%, rgba(219, 240, 255, 0.9) 85%, transparent 100%),
+    radial-gradient(ellipse 8px 4px at 35% 100%, #fff 60%, rgba(219, 240, 255, 0.88) 84%, transparent 100%),
+    radial-gradient(ellipse 12px 5px at 47% 100%, #fff 63%, rgba(219, 240, 255, 0.9) 85%, transparent 100%),
+    radial-gradient(ellipse 7px 4px at 58% 100%, #fff 60%, rgba(219, 240, 255, 0.88) 84%, transparent 100%),
+    radial-gradient(ellipse 13px 6px at 70% 100%, #fff 62%, rgba(219, 240, 255, 0.9) 85%, transparent 100%),
+    radial-gradient(ellipse 8px 4px at 82% 100%, #fff 60%, rgba(219, 240, 255, 0.88) 84%, transparent 100%),
+    radial-gradient(ellipse 11px 5px at 94% 100%, #fff 62%, rgba(219, 240, 255, 0.9) 85%, transparent 100%);
+  filter: drop-shadow(0 1px 1px rgba(186, 230, 253, 0.42));
   transform-origin: center bottom;
-  animation: winterSnowAccumulate 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation: winterSnowAccumulate 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
 
-/* Tiny soft cartoonish falling snow specks settling onto the snowcap */
+/* Fine flakes drift down from above and disappear as they settle on the ridge. */
 [data-theme="winter-arc"] .identity-meta h1[data-text]::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: -22px;
-  height: 22px;
+  top: -40px;
+  height: 40px;
   pointer-events: none;
   opacity: 0;
+  will-change: transform, opacity;
   background-image:
-    radial-gradient(circle 2px at 14% 28%, rgba(255, 255, 255, 0.95) 0%, transparent 100%),
-    radial-gradient(circle 2.4px at 38% 12%, rgba(235, 248, 255, 0.95) 0%, transparent 100%),
-    radial-gradient(circle 1.8px at 62% 32%, rgba(255, 255, 255, 0.9) 0%, transparent 100%),
-    radial-gradient(circle 2.2px at 85% 18%, rgba(235, 248, 255, 0.95) 0%, transparent 100%);
-  animation: winterSnowSettle 6.8s ease-in-out infinite;
+    radial-gradient(circle 1.1px at 7% 12%, rgba(255, 255, 255, 0.96) 0%, transparent 100%),
+    radial-gradient(circle 1.5px at 18% 68%, rgba(235, 248, 255, 0.94) 0%, transparent 100%),
+    radial-gradient(circle 0.9px at 29% 34%, rgba(255, 255, 255, 0.9) 0%, transparent 100%),
+    radial-gradient(circle 1.3px at 41% 82%, rgba(235, 248, 255, 0.94) 0%, transparent 100%),
+    radial-gradient(circle 1px at 53% 18%, rgba(255, 255, 255, 0.96) 0%, transparent 100%),
+    radial-gradient(circle 1.4px at 66% 61%, rgba(235, 248, 255, 0.94) 0%, transparent 100%),
+    radial-gradient(circle 0.9px at 78% 28%, rgba(255, 255, 255, 0.9) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 91% 76%, rgba(235, 248, 255, 0.94) 0%, transparent 100%);
+  animation: winterSnowSettle 1.8s linear infinite;
 }
 
 @keyframes winterFreezeBase {
@@ -507,73 +515,42 @@ a:hover {
   }
 }
 
-/* Smooth cartoonish pile-up: thin frost -> plump mound -> soft settle -> melt */
+/* The snow gently gathers, then stays in place for a persistent settled cap. */
 @keyframes winterSnowAccumulate {
   0% {
     opacity: 0;
-    transform: translate3d(0, 3px, 0) scaleY(0.18) scaleX(0.92);
+    transform: translate3d(0, -5px, 0) scaleY(0.12) scaleX(0.94);
   }
-  18% {
-    opacity: 0.72;
-    transform: translate3d(0, 2px, 0) scaleY(0.45) scaleX(0.97);
+  32% {
+    opacity: 0.62;
+    transform: translate3d(0, -1px, 0) scaleY(0.56) scaleX(0.98);
   }
-  42% {
-    opacity: 0.96;
-    transform: translate3d(0, 0.5px, 0) scaleY(0.92) scaleX(1.01);
-  }
-  54% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scaleY(1.08) scaleX(1.02);
-  }
-  62% {
-    opacity: 1;
-    transform: translate3d(0, 0.5px, 0) scaleY(0.98) scaleX(1);
-  }
-  78% {
+  72% {
     opacity: 0.94;
-    transform: translate3d(0, 1px, 0) scaleY(0.86) scaleX(0.99);
-  }
-  92% {
-    opacity: 0.35;
-    transform: translate3d(0, 3px, 0) scaleY(0.32) scaleX(0.95);
+    transform: translate3d(0, 0, 0) scaleY(0.92) scaleX(1);
   }
   100% {
-    opacity: 0;
-    transform: translate3d(0, 4px, 0) scaleY(0.14) scaleX(0.92);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1) scaleX(1);
   }
 }
 
-/* Gentle continuous falling specks feeding the snowcap */
+/* A short, repeatable fall keeps every loop hidden at its reset point. */
 @keyframes winterSnowSettle {
   0% {
     opacity: 0;
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(-1px, -7px, 0);
   }
-  12% {
+  14% {
     opacity: 0.9;
   }
-  38% {
-    opacity: 0.75;
-    transform: translate3d(2px, 14px, 0);
+  72% {
+    opacity: 0.76;
+    transform: translate3d(2px, 25px, 0);
   }
-  46% {
+  100% {
     opacity: 0;
-    transform: translate3d(3px, 17px, 0);
-  }
-  50% {
-    opacity: 0;
-    transform: translate3d(-2px, -10px, 0);
-  }
-  62% {
-    opacity: 0.85;
-  }
-  84% {
-    opacity: 0.5;
-    transform: translate3d(1px, 14px, 0);
-  }
-  94%, 100% {
-    opacity: 0;
-    transform: translate3d(2px, 17px, 0);
+    transform: translate3d(1px, 35px, 0);
   }
 }
 
@@ -637,6 +614,15 @@ a:hover {
   [data-theme="winter-arc"] #github-link,
   [data-theme="winter-arc"] #music-toggle {
     animation: none;
+  }
+
+  [data-theme="winter-arc"] .identity-meta h1[data-text]::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-theme="winter-arc"] .identity-meta h1[data-text]::after {
+    opacity: 0;
   }
 }
 
