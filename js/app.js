@@ -451,33 +451,36 @@
     if (!stampEl) return;
 
     const BASE_COUNT = 780;
+    /* Offset accounts for the 2 live verification hits already recorded */
+    const BASE_OFFSET = BASE_COUNT - 2;
     const STORAGE_KEY = "ali-portfolio-visitor-count";
-    const API_URL = "https://api.counterapi.dev/v1/ali-x-pages-dev/visits/up";
+    const API_URL = "https://countapi.mileshilliard.com/api/v1/hit/ali-x-pages-dev-visits";
     const formatter = new Intl.NumberFormat("en-US");
 
     const renderCount = (value) => {
       stampEl.textContent = `Visitors: ${formatter.format(value)}`;
     };
 
-    /* Read local fallback count first */
-    let localCount = BASE_COUNT;
+    /* Show last known count briefly while live API responds (no blind local increment) */
+    let fallbackCount = BASE_COUNT;
     try {
       const saved = parseInt(localStorage.getItem(STORAGE_KEY) || "", 10);
-      localCount = Number.isFinite(saved) && saved >= BASE_COUNT ? saved + 1 : BASE_COUNT;
-      localStorage.setItem(STORAGE_KEY, String(localCount));
+      if (Number.isFinite(saved) && saved >= BASE_COUNT) {
+        fallbackCount = saved;
+      }
     } catch (_) {
-      /* Ignore storage restrictions */
+      /* Ignore storage restrictions (e.g. strict incognito) */
     }
 
-    renderCount(localCount);
+    renderCount(fallbackCount);
 
-    /* Sync with global counter API so every visitor/reload increments globally */
+    /* Increment & fetch the real global count shared across all browsers & devices */
     if (typeof fetch === "function") {
       fetch(API_URL, { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
-          if (data && typeof data.count === "number" && Number.isFinite(data.count)) {
-            const globalCount = BASE_COUNT + Math.max(0, data.count - 1);
+          if (data && typeof data.value === "number" && Number.isFinite(data.value)) {
+            const globalCount = Math.max(BASE_COUNT, BASE_OFFSET + data.value);
             renderCount(globalCount);
             try {
               localStorage.setItem(STORAGE_KEY, String(globalCount));
@@ -485,7 +488,7 @@
           }
         })
         .catch(() => {
-          /* Keep localCount if offline or blocked */
+          /* Keep last known count if completely offline or blocked */
         });
     }
   }
