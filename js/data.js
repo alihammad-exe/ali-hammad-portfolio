@@ -43,15 +43,15 @@ const PORTFOLIO_DATA = {
    * --------------------------------------------------------------------------
    */
   projectsIntro:
-    "I keep a bunch of public repositories on GitHub — mostly machine learning written from scratch, computer vision apps, small AI assistants, and Windows utilities.",
+    "I keep a bunch of public repositories on GitHub — terminal games, computer vision apps, small AI assistants, and Windows utilities.",
   projects: [
     {
-      title: "knn_classifier_py",
+      title: "Pacman CMD",
       year: "2026",
       description:
-        "I wrote K-Nearest Neighbors and K-Means in pure Python with zero external ML libraries so I could see every step myself. You can tweak K, pick distance metrics and weights, split your own train/test sets, and check the results with a confusion matrix.",
-      stack: ["Python", "ML from scratch"],
-      repoUrl: "https://github.com/alihammad-exe/knn_classifier_py",
+        "A terminal-based Pac-Man game I wrote in Java for my OOP Lab at UET Lahore. It runs a 60 Hz loop on a single board with W/A/S/D or arrow-key input (no Enter needed, with a fallback if your console doesn't support raw input), three chasing ghosts (Blinky, Pinky, and Inky), a dot progress bar, and truecolor ASCII art banners.",
+      stack: ["Java", "OOP", "ASCII Art", "CLI Game"],
+      repoUrl: "https://github.com/alihammad-exe/Pacman-CMD",
       liveUrl: ""
     },
     {
