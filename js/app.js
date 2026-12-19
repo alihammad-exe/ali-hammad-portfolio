@@ -439,6 +439,59 @@
 
   /*
    * --------------------------------------------------------------------------
+   * 9. Live Visitor Counter (Starts at 780, Increments Only on Open / Reload)
+   * --------------------------------------------------------------------------
+   * Runs once on DOMContentLoaded so switching themes, playing music, or
+   * changing tabs NEVER increments the counter.
+   * Uses CounterAPI (global count across visitors) with a localStorage fallback
+   * for offline/ad-blocked browsers. Always formats as pure comma numbers.
+   */
+  function initVisitorCounter() {
+    const stampEl = document.getElementById("footer-stamp");
+    if (!stampEl) return;
+
+    const BASE_COUNT = 780;
+    const STORAGE_KEY = "ali-portfolio-visitor-count";
+    const API_URL = "https://api.counterapi.dev/v1/ali-x-pages-dev/visits/up";
+    const formatter = new Intl.NumberFormat("en-US");
+
+    const renderCount = (value) => {
+      stampEl.textContent = `Visitors: ${formatter.format(value)}`;
+    };
+
+    /* Read local fallback count first */
+    let localCount = BASE_COUNT;
+    try {
+      const saved = parseInt(localStorage.getItem(STORAGE_KEY) || "", 10);
+      localCount = Number.isFinite(saved) && saved >= BASE_COUNT ? saved + 1 : BASE_COUNT;
+      localStorage.setItem(STORAGE_KEY, String(localCount));
+    } catch (_) {
+      /* Ignore storage restrictions */
+    }
+
+    renderCount(localCount);
+
+    /* Sync with global counter API so every visitor/reload increments globally */
+    if (typeof fetch === "function") {
+      fetch(API_URL, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.count === "number" && Number.isFinite(data.count)) {
+            const globalCount = BASE_COUNT + Math.max(0, data.count - 1);
+            renderCount(globalCount);
+            try {
+              localStorage.setItem(STORAGE_KEY, String(globalCount));
+            } catch (_) {}
+          }
+        })
+        .catch(() => {
+          /* Keep localCount if offline or blocked */
+        });
+    }
+  }
+
+  /*
+   * --------------------------------------------------------------------------
    * Bootstrap on DOMContentLoaded
    * --------------------------------------------------------------------------
    */
@@ -446,6 +499,7 @@
     initThemeSwitcher();
     initTabNavigation();
     initMusicControl();
+    initVisitorCounter();
 
     if (typeof PORTFOLIO_DATA !== "undefined") {
       renderProfile(PORTFOLIO_DATA.profile);
