@@ -39,5 +39,11 @@ const THEME_REGISTRY = [
     label: "Cyberpunk",
     title: "Blade Runner inspired futuristic neon rain scene",
     scene: "cyberpunk"
+  },
+  {
+    id: "winter-arc",
+    label: "Winter Arc",
+    title: "Winter night with colorful icicle lights and ASCII snow",
+    scene: "winter-arc"
   }
 ];

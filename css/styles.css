@@ -66,7 +66,8 @@ body {
  * into view using GPU-composited opacity.
  */
 #starfield,
-#cyberpunk-canvas {
+#cyberpunk-canvas,
+#winter-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -77,6 +78,22 @@ body {
   transition: opacity 280ms var(--ease-out-cubic);
 }
 
+/* Foreground delicate snowflakes drifting softly ABOVE page content (Winter Arc only) */
+#winter-snow-front {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out-cubic);
+}
+
+[data-theme="winter-arc"] #winter-snow-front {
+  opacity: 1;
+}
+
 [data-theme="starry"] #starfield {
   opacity: 1;
 }
@@ -85,9 +102,15 @@ body {
   opacity: 1;
 }
 
+[data-theme="winter-arc"] #winter-canvas {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #starfield,
-  #cyberpunk-canvas {
+  #cyberpunk-canvas,
+  #winter-canvas,
+  #winter-snow-front {
     transition: none;
   }
 }
@@ -115,7 +138,8 @@ body {
 
 /* Solid dark / translucent scrim (zero real-time backdrop blur for locked 60 FPS) */
 [data-theme="starry"] .page-shell,
-[data-theme="cyberpunk"] .page-shell {
+[data-theme="cyberpunk"] .page-shell,
+[data-theme="winter-arc"] .page-shell {
   background-color: var(--bg-shell);
 }
 
@@ -419,6 +443,203 @@ a:hover {
   }
 }
 
+/*
+ * Winter Arc — Smooth Cartoonish Snow Collecting on "Ali Hammad"
+ * Endless silky loop where fluffy rounded snowdrifts gradually settle and
+ * pile up along the top edge of the name, gently plump up, then softly melt
+ * away before fresh snow collects again (GPU-composited, zero layout shift).
+ */
+[data-theme="winter-arc"] .identity-meta h1[data-text] {
+  animation: winterFreezeBase 6.8s ease-in-out infinite;
+  color: #f0f8ff;
+}
+
+/* Soft fluffy scalloped snowcap mound growing along the top edge of the name */
+[data-theme="winter-arc"] .identity-meta h1[data-text]::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -7px;
+  height: 11px;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 20px 8px at 14% 72%, #ffffff 68%, rgba(219, 240, 255, 0.92) 86%, transparent 100%),
+    radial-gradient(ellipse 26px 10px at 36% 68%, #ffffff 70%, rgba(219, 240, 255, 0.94) 88%, transparent 100%),
+    radial-gradient(ellipse 22px 9px at 60% 72%, #ffffff 68%, rgba(219, 240, 255, 0.92) 86%, transparent 100%),
+    radial-gradient(ellipse 24px 10px at 84% 70%, #ffffff 70%, rgba(219, 240, 255, 0.94) 88%, transparent 100%);
+  transform-origin: center bottom;
+  animation: winterSnowAccumulate 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+/* Tiny soft cartoonish falling snow specks settling onto the snowcap */
+[data-theme="winter-arc"] .identity-meta h1[data-text]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -22px;
+  height: 22px;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    radial-gradient(circle 2px at 14% 28%, rgba(255, 255, 255, 0.95) 0%, transparent 100%),
+    radial-gradient(circle 2.4px at 38% 12%, rgba(235, 248, 255, 0.95) 0%, transparent 100%),
+    radial-gradient(circle 1.8px at 62% 32%, rgba(255, 255, 255, 0.9) 0%, transparent 100%),
+    radial-gradient(circle 2.2px at 85% 18%, rgba(235, 248, 255, 0.95) 0%, transparent 100%);
+  animation: winterSnowSettle 6.8s ease-in-out infinite;
+}
+
+@keyframes winterFreezeBase {
+  0%, 100% {
+    text-shadow:
+      0 0 6px rgba(125, 211, 252, 0.2),
+      0 0 14px rgba(56, 189, 248, 0.1);
+    transform: translate3d(0, 0, 0);
+  }
+  52% {
+    text-shadow:
+      0 -1px 6px rgba(224, 242, 254, 0.45),
+      0 0 18px rgba(125, 211, 252, 0.28);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Smooth cartoonish pile-up: thin frost -> plump mound -> soft settle -> melt */
+@keyframes winterSnowAccumulate {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0) scaleY(0.18) scaleX(0.92);
+  }
+  18% {
+    opacity: 0.72;
+    transform: translate3d(0, 2px, 0) scaleY(0.45) scaleX(0.97);
+  }
+  42% {
+    opacity: 0.96;
+    transform: translate3d(0, 0.5px, 0) scaleY(0.92) scaleX(1.01);
+  }
+  54% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1.08) scaleX(1.02);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, 0.5px, 0) scaleY(0.98) scaleX(1);
+  }
+  78% {
+    opacity: 0.94;
+    transform: translate3d(0, 1px, 0) scaleY(0.86) scaleX(0.99);
+  }
+  92% {
+    opacity: 0.35;
+    transform: translate3d(0, 3px, 0) scaleY(0.32) scaleX(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scaleY(0.14) scaleX(0.92);
+  }
+}
+
+/* Gentle continuous falling specks feeding the snowcap */
+@keyframes winterSnowSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  38% {
+    opacity: 0.75;
+    transform: translate3d(2px, 14px, 0);
+  }
+  46% {
+    opacity: 0;
+    transform: translate3d(3px, 17px, 0);
+  }
+  50% {
+    opacity: 0;
+    transform: translate3d(-2px, -10px, 0);
+  }
+  62% {
+    opacity: 0.85;
+  }
+  84% {
+    opacity: 0.5;
+    transform: translate3d(1px, 14px, 0);
+  }
+  94%, 100% {
+    opacity: 0;
+    transform: translate3d(2px, 17px, 0);
+  }
+}
+
+/*
+ * Winter Arc — Natural Fairy-Light Bulbs for Email, GitHub & Music
+ * Soft warm-gold, ruby, and emerald breathing twinkle (zero layout shift).
+ */
+[data-theme="winter-arc"] #email-link {
+  color: #fde68a;
+  animation: winterBulbWarm 3.8s ease-in-out infinite;
+}
+
+[data-theme="winter-arc"] #github-link {
+  color: #6ee7b7;
+  animation: winterBulbMint 4.4s ease-in-out 0.9s infinite;
+}
+
+[data-theme="winter-arc"] #music-toggle {
+  color: #fda4af;
+  animation: winterBulbRose 4.1s ease-in-out 1.7s infinite;
+}
+
+@keyframes winterBulbWarm {
+  0%, 100% {
+    text-shadow: 0 0 6px rgba(253, 224, 71, 0.24), 0 0 14px rgba(245, 158, 11, 0.14);
+    opacity: 0.92;
+  }
+  50% {
+    text-shadow: 0 0 10px rgba(253, 224, 71, 0.52), 0 0 22px rgba(245, 158, 11, 0.28);
+    opacity: 1;
+  }
+}
+
+@keyframes winterBulbMint {
+  0%, 100% {
+    text-shadow: 0 0 6px rgba(52, 211, 153, 0.22), 0 0 14px rgba(16, 185, 129, 0.14);
+    opacity: 0.9;
+  }
+  50% {
+    text-shadow: 0 0 10px rgba(110, 231, 183, 0.52), 0 0 22px rgba(16, 185, 129, 0.28);
+    opacity: 1;
+  }
+}
+
+@keyframes winterBulbRose {
+  0%, 100% {
+    text-shadow: 0 0 6px rgba(251, 113, 133, 0.22), 0 0 14px rgba(244, 63, 94, 0.14);
+    opacity: 0.9;
+  }
+  50% {
+    text-shadow: 0 0 10px rgba(253, 164, 175, 0.54), 0 0 22px rgba(244, 63, 94, 0.28);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="winter-arc"] .identity-meta h1[data-text],
+  [data-theme="winter-arc"] .identity-meta h1[data-text]::before,
+  [data-theme="winter-arc"] .identity-meta h1[data-text]::after,
+  [data-theme="winter-arc"] #email-link,
+  [data-theme="winter-arc"] #github-link,
+  [data-theme="winter-arc"] #music-toggle {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .identity-meta h1[data-text],
   .identity-meta h1[data-text]::before,
@@ -506,17 +727,30 @@ a:hover {
 
 .theme-switcher {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
   padding: 3px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
   background: var(--bg-surface);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.theme-switcher::-webkit-scrollbar {
+  display: none;
 }
 
 .theme-btn {
   appearance: none;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  scroll-snap-align: center;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -585,12 +819,15 @@ a:hover {
 
 @media (hover: hover) and (pointer: fine) {
   [data-theme="starry"] .wavy-link:hover,
-  [data-theme="cyberpunk"] .wavy-link:hover {
+  [data-theme="cyberpunk"] .wavy-link:hover,
+  [data-theme="winter-arc"] .wavy-link:hover {
     text-shadow: var(--accent-text-glow);
   }
 
   [data-theme="cyberpunk"] .theme-btn:hover,
-  [data-theme="cyberpunk"] .writeup-toggle:hover {
+  [data-theme="cyberpunk"] .writeup-toggle:hover,
+  [data-theme="winter-arc"] .theme-btn:hover,
+  [data-theme="winter-arc"] .writeup-toggle:hover {
     border-color: var(--border-strong);
   }
 }
@@ -807,6 +1044,10 @@ a:hover {
   [data-theme="starry"] .entry-item:hover {
     border-bottom-color: rgba(255, 224, 125, 0.28);
   }
+
+  [data-theme="winter-arc"] .entry-item:hover {
+    border-bottom-color: rgba(125, 211, 252, 0.34);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1002,15 +1243,16 @@ a:hover {
   }
 
   .theme-switcher {
+    display: flex;
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .theme-btn {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 36px;
     text-align: center;
-    padding: 6px 8px;
+    padding: 6px 12px;
   }
 
   .section-nav {
