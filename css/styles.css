@@ -85,16 +85,6 @@ body {
   opacity: 1;
 }
 
-/* Global subtle water-drop click ripple layer (never blocks interactions) */
-#ripple-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-}
-
 @media (prefers-reduced-motion: reduce) {
   #starfield,
   #cyberpunk-canvas {
@@ -123,19 +113,10 @@ body {
   transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
 
-/* Solid dark fallback when backdrop-filter is unsupported */
+/* Solid dark / translucent scrim (zero real-time backdrop blur for locked 60 FPS) */
 [data-theme="starry"] .page-shell,
 [data-theme="cyberpunk"] .page-shell {
-  background-color: var(--bg-shell-fallback);
-}
-
-@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
-  [data-theme="starry"] .page-shell,
-  [data-theme="cyberpunk"] .page-shell {
-    background-color: var(--bg-shell);
-    -webkit-backdrop-filter: blur(var(--shell-blur));
-    backdrop-filter: blur(var(--shell-blur));
-  }
+  background-color: var(--bg-shell);
 }
 
 /*
@@ -261,11 +242,16 @@ a:hover {
 }
 
 /*
- * Global Subtle Name Glitch (All Themes — Token-Driven)
- * Keeps "Ali Hammad" crystal-clear ~93% of the time with a delicate chromatic
- * micro-slice every ~6s tuned to each theme's `--glitch-a`, `--glitch-b`, and
- * `--glitch-opacity` tokens in css/themes.css.
+ * Natural Chromatic Noise Distortion Glitch on "Ali Hammad" (All Themes)
+ * Automatically fires noticeable, organic signal-tear bursts with chromatic
+ * RGB/theme-accent splitting, horizontal slice displacement, and tiny skew
+ * snap — purely GPU-composited (`transform`, `opacity`, `clip-path`).
  */
+.identity-meta h1[data-text] {
+  animation: nameNoiseSnap 3.6s steps(1, end) infinite;
+  will-change: transform;
+}
+
 .identity-meta h1[data-text]::before,
 .identity-meta h1[data-text]::after {
   content: attr(data-text);
@@ -276,108 +262,149 @@ a:hover {
   height: 100%;
   pointer-events: none;
   opacity: 0;
+  will-change: transform, opacity, clip-path;
 }
 
 .identity-meta h1[data-text]::before {
   color: var(--glitch-a, #7aa2f7);
-  animation: nameGlitchA 6.4s infinite;
+  animation: nameChromaA 3.6s steps(1, end) infinite;
 }
 
 .identity-meta h1[data-text]::after {
-  color: var(--glitch-b, #9ece6a);
-  animation: nameGlitchB 6.4s infinite;
-}
-
-/* Slightly livelier micro-glitch cadence on Cyberpunk + subtle bulb flicker */
-[data-theme="cyberpunk"] .identity-meta h1[data-text]::before {
-  animation-duration: 5.0s;
-}
-
-[data-theme="cyberpunk"] .identity-meta h1[data-text]::after {
-  animation-duration: 5.0s;
+  color: var(--glitch-b, #f7768e);
+  animation: nameChromaB 3.6s steps(1, end) infinite;
 }
 
 [data-theme="cyberpunk"] .avatar-frame {
   animation: cyberBulbFlicker 6.5s infinite;
 }
 
-/* Crisp one-shot micro-slice shimmer on desktop hover */
 @media (hover: hover) and (pointer: fine) {
   .identity-meta h1[data-text]:hover::before {
-    animation: nameGlitchHoverA 420ms ease-out 1;
+    animation: nameHoverNoiseA 360ms steps(2, end) 1;
   }
 
   .identity-meta h1[data-text]:hover::after {
-    animation: nameGlitchHoverB 420ms ease-out 1;
+    animation: nameHoverNoiseB 360ms steps(2, end) 1;
   }
 }
 
-@keyframes nameGlitchA {
-  0%, 91%, 100% {
+/* Subtle horizontal skew jitter on peak burst frames (feels like analog tape) */
+@keyframes nameNoiseSnap {
+  0%, 72%, 100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  73.5% {
+    transform: translate3d(-1px, 0, 0) skewX(-2deg);
+  }
+  75% {
+    transform: translate3d(1.5px, 0, 0) skewX(1.5deg);
+  }
+  76.5% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  88.5% {
+    transform: translate3d(1px, 0, 0) skewX(1.2deg);
+  }
+  90% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+}
+
+@keyframes nameChromaA {
+  0%, 71%, 100% {
     opacity: 0;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
     clip-path: inset(0 0 0 0);
   }
-  92.2% {
-    opacity: var(--glitch-opacity, 0.6);
-    transform: translateX(-1.5px);
+  72% {
+    opacity: var(--glitch-opacity, 0.78);
+    transform: translate3d(-3px, -0.5px, 0);
+    clip-path: inset(8% 0 64% 0);
+  }
+  73.5% {
+    opacity: var(--glitch-opacity, 0.78);
+    transform: translate3d(3.5px, 0.5px, 0) skewX(-3deg);
+    clip-path: inset(44% 0 24% 0);
+  }
+  75% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.85);
+    transform: translate3d(-2.5px, 0, 0);
+    clip-path: inset(72% 0 4% 0);
+  }
+  76.5% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  87.5% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.9);
+    transform: translate3d(-2px, 0, 0);
+    clip-path: inset(20% 0 54% 0);
+  }
+  89% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.7);
+    transform: translate3d(2px, 0, 0);
+    clip-path: inset(56% 0 18% 0);
+  }
+  90.5% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nameChromaB {
+  0%, 71%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  72.5% {
+    opacity: var(--glitch-opacity, 0.78);
+    transform: translate3d(3px, 0.5px, 0);
+    clip-path: inset(52% 0 18% 0);
+  }
+  74% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.92);
+    transform: translate3d(-3.5px, -0.5px, 0) skewX(3deg);
     clip-path: inset(12% 0 60% 0);
   }
-  93.8% {
-    opacity: calc(var(--glitch-opacity, 0.6) * 0.85);
-    transform: translateX(1.8px);
-    clip-path: inset(54% 0 18% 0);
+  75.5% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.82);
+    transform: translate3d(2px, 0, 0);
+    clip-path: inset(34% 0 42% 0);
   }
-  95.4% {
-    opacity: var(--glitch-opacity, 0.6);
-    transform: translateX(-1px);
-    clip-path: inset(28% 0 44% 0);
-  }
-  97% {
+  77% {
     opacity: 0;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+  }
+  88% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.85);
+    transform: translate3d(2.5px, 0, 0);
+    clip-path: inset(60% 0 12% 0);
+  }
+  89.5% {
+    opacity: calc(var(--glitch-opacity, 0.78) * 0.65);
+    transform: translate3d(-2px, 0, 0);
+    clip-path: inset(24% 0 52% 0);
+  }
+  91% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes nameGlitchB {
-  0%, 91%, 100% {
-    opacity: 0;
-    transform: translateX(0);
-    clip-path: inset(0 0 0 0);
-  }
-  92.8% {
-    opacity: calc(var(--glitch-opacity, 0.6) * 0.9);
-    transform: translateX(1.8px);
-    clip-path: inset(46% 0 24% 0);
-  }
-  94.4% {
-    opacity: calc(var(--glitch-opacity, 0.6) * 0.78);
-    transform: translateX(-1.5px);
-    clip-path: inset(16% 0 62% 0);
-  }
-  96% {
-    opacity: var(--glitch-opacity, 0.6);
-    transform: translateX(1px);
-    clip-path: inset(66% 0 10% 0);
-  }
-  97.6% {
-    opacity: 0;
-    transform: translateX(0);
-  }
+@keyframes nameHoverNoiseA {
+  0%, 100% { opacity: 0; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
+  20% { opacity: var(--glitch-opacity, 0.78); transform: translate3d(-3px, 0, 0); clip-path: inset(10% 0 58% 0); }
+  50% { opacity: var(--glitch-opacity, 0.78); transform: translate3d(3px, 0, 0); clip-path: inset(50% 0 16% 0); }
+  80% { opacity: calc(var(--glitch-opacity, 0.78) * 0.6); transform: translate3d(-1.5px, 0, 0); clip-path: inset(28% 0 46% 0); }
 }
 
-@keyframes nameGlitchHoverA {
-  0%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 0 0); }
-  25% { opacity: var(--glitch-opacity, 0.6); transform: translateX(-1.6px); clip-path: inset(14% 0 56% 0); }
-  55% { opacity: calc(var(--glitch-opacity, 0.6) * 0.8); transform: translateX(1.5px); clip-path: inset(52% 0 18% 0); }
-  80% { opacity: 0; transform: translateX(0); }
-}
-
-@keyframes nameGlitchHoverB {
-  0%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 0 0); }
-  30% { opacity: calc(var(--glitch-opacity, 0.6) * 0.9); transform: translateX(1.6px); clip-path: inset(48% 0 20% 0); }
-  62% { opacity: calc(var(--glitch-opacity, 0.6) * 0.75); transform: translateX(-1.4px); clip-path: inset(18% 0 58% 0); }
-  86% { opacity: 0; transform: translateX(0); }
+@keyframes nameHoverNoiseB {
+  0%, 100% { opacity: 0; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
+  25% { opacity: var(--glitch-opacity, 0.78); transform: translate3d(3px, 0, 0); clip-path: inset(48% 0 20% 0); }
+  55% { opacity: var(--glitch-opacity, 0.78); transform: translate3d(-3px, 0, 0); clip-path: inset(14% 0 60% 0); }
+  85% { opacity: calc(var(--glitch-opacity, 0.78) * 0.6); transform: translate3d(1.5px, 0, 0); clip-path: inset(64% 0 10% 0); }
 }
 
 @keyframes cyberBulbFlicker {
@@ -393,6 +420,7 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .identity-meta h1[data-text],
   .identity-meta h1[data-text]::before,
   .identity-meta h1[data-text]::after,
   [data-theme="cyberpunk"] .avatar-frame {

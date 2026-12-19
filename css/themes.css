@@ -50,8 +50,8 @@
 
   /* Subtle name glitch chromatic pair */
   --glitch-a: #7aa2f7;
-  --glitch-b: #9ece6a;
-  --glitch-opacity: 0.58;
+  --glitch-b: #f7768e;
+  --glitch-opacity: 0.78;
 }
 
 /*
@@ -89,8 +89,8 @@
 
   /* Blueprint registration-shift glitch pair */
   --glitch-a: #1d4ed8;
-  --glitch-b: #0ea5e9;
-  --glitch-opacity: 0.48;
+  --glitch-b: #e11d48;
+  --glitch-opacity: 0.62;
 }
 
 /*
@@ -105,11 +105,11 @@
   --bg-page: #02040a;
   --bg-surface: rgba(8, 14, 30, 0.82);
   --bg-surface-hover: rgba(14, 24, 48, 0.9);
-  --bg-shell: rgba(3, 6, 16, 0.56);
-  --bg-shell-fallback: rgba(4, 8, 18, 0.86);
-  --shell-border: rgba(191, 217, 255, 0.14);
+  --bg-shell: rgba(3, 6, 16, 0.78);
+  --bg-shell-fallback: rgba(4, 8, 18, 0.88);
+  --shell-border: rgba(191, 217, 255, 0.16);
   --shell-shadow: 0 20px 56px rgba(0, 0, 0, 0.45);
-  --shell-blur: 8px;
+  --shell-blur: 0px;
 
   --grid-line: transparent;
   --grid-line-major: transparent;
@@ -129,8 +129,8 @@
 
   /* Starlight prism glitch pair */
   --glitch-a: #ffe07d;
-  --glitch-b: #bfd9ff;
-  --glitch-opacity: 0.65;
+  --glitch-b: #7dcfff;
+  --glitch-opacity: 0.82;
 }
 
 /*
@@ -145,11 +145,11 @@
   --bg-page: #02050c;
   --bg-surface: rgba(7, 14, 26, 0.84);
   --bg-surface-hover: rgba(12, 24, 40, 0.92);
-  --bg-shell: rgba(3, 8, 16, 0.64);
-  --bg-shell-fallback: rgba(4, 8, 18, 0.88);
-  --shell-border: rgba(0, 229, 255, 0.18);
+  --bg-shell: rgba(3, 8, 16, 0.82);
+  --bg-shell-fallback: rgba(4, 8, 18, 0.9);
+  --shell-border: rgba(0, 229, 255, 0.22);
   --shell-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
-  --shell-blur: 10px;
+  --shell-blur: 0px;
 
   --grid-line: transparent;
   --grid-line-major: transparent;
@@ -171,7 +171,7 @@
   /* Blade Runner amber / holo-cyan glitch pair */
   --glitch-a: #ff9e2c;
   --glitch-b: #00e5ff;
-  --glitch-opacity: 0.88;
+  --glitch-opacity: 0.94;
 }
 
 /*

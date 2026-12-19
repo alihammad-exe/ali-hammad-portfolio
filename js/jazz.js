@@ -154,6 +154,7 @@
    */
   let audioCtx = null;
   let noiseBuffer = null;
+  let reverbBuffer = null;
   let warmCurve = null;
   let busNodes = null;
   let customAudio = null;
@@ -257,9 +258,9 @@
     const padBus = ctx.createGain();
     padBus.gain.value = 0.9;
 
-    /* Lush stereo reverb send */
+    /* Lush stereo reverb send (reuses pre-built buffer — zero re-generation lag) */
     const reverb = ctx.createConvolver();
-    reverb.buffer = createReverbImpulse(ctx);
+    reverb.buffer = reverbBuffer;
     const reverbFilter = ctx.createBiquadFilter();
     reverbFilter.type = "lowpass";
     reverbFilter.frequency.value = 3200;
@@ -784,6 +785,7 @@
     if (!audioCtx) {
       audioCtx = new AudioContextClass();
       noiseBuffer = createNoiseBuffer(audioCtx);
+      reverbBuffer = createReverbImpulse(audioCtx);
       warmCurve = createWarmthCurve(1.35);
     }
 
