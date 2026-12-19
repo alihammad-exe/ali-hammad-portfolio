@@ -18,7 +18,12 @@
     name="description"
     content="Portfolio, public GitHub projects, research notes, and open-source work of Ali Hammad."
   />
-  <title>Ali Hammad — Portfolio</title>
+  <title>Ali Hammad</title>
+
+  <!-- Profile picture as circular browser tab favicon (replaces default globe icon) -->
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png" />
+  <link rel="shortcut icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
 
   <!-- Google Fonts (falls back gracefully to system fonts when offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,7 +57,6 @@
   -->
   <canvas id="starfield" aria-hidden="true"></canvas>
   <canvas id="cyberpunk-canvas" aria-hidden="true"></canvas>
-  <canvas id="ripple-canvas" aria-hidden="true"></canvas>
 
   <main class="page-shell">
     <!--
@@ -79,7 +83,7 @@
         <div class="identity-meta">
           <h1 id="profile-name" data-text="Ali Hammad">Ali Hammad</h1>
           <p class="identity-role" id="profile-role">
-            B.Sc. Computer Engineering at UET Lahore · AI &amp; Systems Developer
+            Computer Engineering student at UET Lahore · building AI tools &amp; software
           </p>
         </div>
       </div>
@@ -197,7 +201,7 @@
     <!-- View 4: Public & Open Source Contributions -->
     <section id="contributions" class="portfolio-section" role="tabpanel">
       <div class="section-heading">
-        <h2>Public &amp; Open Source Contributions</h2>
+        <h2>Open Source</h2>
       </div>
       <div class="entries-list" id="contributions-list"></div>
     </section>
@@ -227,15 +231,13 @@
       3. js/starfield.js -> Animated night sky engine (Starry theme)
       4. js/cyberpunk.js -> Blade Runner neon rain engine (Cyberpunk theme)
       5. js/jazz.js      -> 3-minute atmospheric saxophone engine (Music control)
-      6. js/ripple.js    -> Subtle water-drop click ripple overlay (all themes)
-      7. js/app.js       -> Tab router, theme engine, and DOM renderer
+      6. js/app.js       -> Tab router, theme engine, and DOM renderer
   -->
   <script src="js/themes.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/starfield.js" defer></script>
   <script src="js/cyberpunk.js" defer></script>
   <script src="js/jazz.js" defer></script>
-  <script src="js/ripple.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

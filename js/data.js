@@ -2,15 +2,14 @@
  * ============================================================================
  * PORTFOLIO DATA CONFIGURATION (js/data.js)
  * ============================================================================
- * Central data source for Ali Hammad's portfolio. Edit strings or arrays here
- * to update content without modifying HTML, CSS, or application logic.
+ * All text, links, projects, research notes, open-source work, and experience
+ * live right here so you can update the site without touching HTML or CSS.
  *
  * HOW TO ADD A NEW RESEARCH PAPER LATER:
- *   1. Push your research paper / code to a public GitHub repository.
- *   2. Copy one of the objects inside `research: [ ... ]` below.
- *   3. Update `id`, `title`, `status`, `date`, `summary`, and set
- *      `githubRepo` to your paper's GitHub repository URL.
- *   4. Write your full explanation inside `writeup: [ "Para 1", "Para 2" ]`.
+ *   1. Push your paper and code to a public repo on GitHub.
+ *   2. Copy one of the entries inside `research: [ ... ]` below.
+ *   3. Fill in `id`, `title`, `status`, `date`, `summary`, and `githubRepo`.
+ *   4. Write your thoughts in `writeup: [ "Paragraph 1", "Paragraph 2" ]`.
  * ============================================================================
  */
 
@@ -19,41 +18,39 @@ const PORTFOLIO_DATA = {
    * --------------------------------------------------------------------------
    * 1. Profile, Contact & About Me
    * --------------------------------------------------------------------------
-   * Populates the top header (name, role, Email, GitHub) and the About view.
    */
   profile: {
     name: "Ali Hammad",
-    role: "B.Sc. Computer Engineering at UET Lahore · AI & Systems Developer",
+    role: "Computer Engineering student at UET Lahore · building AI tools & software",
     email: "mirza.ali.hammad.9@gmail.com",
     githubUsername: "alihammad-exe",
     githubUrl: "https://github.com/alihammad-exe",
     githubReposUrl: "https://github.com/alihammad-exe?tab=repositories",
     aboutLead:
-      "Designing systems, contributing, reading papers, and shipping code — while things keep getting crazy.",
+      "I like building things, breaking them to see how they work, reading papers, and shipping code — even when life gets loud.",
     aboutParagraphs: [
-      "I am Ali Hammad, a B.Sc. Computer Engineering student at UET Lahore, software developer, AI system designer, and open-source contributor. My primary focus lies in Artificial Intelligence, Machine Learning, Deep Learning, and building reliable software from first principles.",
-      "I enjoy understanding algorithms and systems down to their foundations—whether that means implementing machine learning classifiers in pure Python without external libraries, building computer vision pipelines with liveness verification, or writing low-level Windows system utilities in C#.",
-      "This portfolio serves as my digital engineering notebook: a quiet space to organize my public repositories, open-source contributions, experience, and upcoming research papers."
+      "Hey, I'm Ali Hammad. I'm studying Computer Engineering at UET Lahore and spend most of my free time writing software, messing around with machine learning and deep learning, and contributing to open source.",
+      "I care a lot about actually understanding what happens under the hood. That's usually why I end up doing things the hard way — writing K-NN and K-Means in plain Python with no ML libraries, putting together a webcam attendance app that checks if you actually blinked, or coding a strict Windows PC locker in C# just to keep myself off my screen.",
+      "This site is a quiet spot to keep track of what I've built, the open-source stuff I'm part of, and the research papers I'm working my way toward publishing."
     ],
     aboutNote:
-      "Core stack: Python, C, C++, Java, C#, PyTorch, and TensorFlow."
+      "What I mostly use: Python, C, C++, Java, C#, PyTorch, and TensorFlow."
   },
 
   /*
    * --------------------------------------------------------------------------
    * 2. My Projects (Public GitHub Repositories)
    * --------------------------------------------------------------------------
-   * Real public repositories pulled from https://github.com/alihammad-exe.
    */
   projectsIntro:
-    "I maintain several different public GitHub repositories spanning machine learning from scratch, computer vision, desktop AI assistants, and Windows system utilities.",
+    "I keep a bunch of public repositories on GitHub — mostly machine learning written from scratch, computer vision apps, small AI assistants, and Windows utilities.",
   projects: [
     {
       title: "knn_classifier_py",
       year: "2026",
       description:
-        "Implements K-Nearest Neighbors and K-Means in pure Python with zero external ML libraries—supporting adjustable K, distance metrics, weights, custom train/test splits, and confusion matrix evaluation.",
-      stack: ["Python", "Machine Learning", "From Scratch"],
+        "I wrote K-Nearest Neighbors and K-Means in pure Python with zero external ML libraries so I could see every step myself. You can tweak K, pick distance metrics and weights, split your own train/test sets, and check the results with a confusion matrix.",
+      stack: ["Python", "ML from scratch"],
       repoUrl: "https://github.com/alihammad-exe/knn_classifier_py",
       liveUrl: ""
     },
@@ -61,7 +58,7 @@ const PORTFOLIO_DATA = {
       title: "BLINK Attendance System",
       year: "2026",
       description:
-        "Verifies live webcam attendance in Python using OpenCV and 128-D face encodings paired with dlib Eye Aspect Ratio blink detection to stop photo spoofing, with SQLite logging and CSV export.",
+        "A desktop attendance app built with OpenCV and 128-D face encodings. To stop someone from holding up a photo on their phone, it tracks your eye aspect ratio with dlib and waits for a real blink before logging you into SQLite (with CSV export).",
       stack: ["Python", "OpenCV", "dlib", "SQLite"],
       repoUrl: "https://github.com/alihammad-exe/Face_Recognition_-Attendandance_System",
       liveUrl: ""
@@ -70,8 +67,8 @@ const PORTFOLIO_DATA = {
       title: "TitanLock (Automatic_PC_Locker)",
       year: "2026",
       description:
-        "Enforces Windows screen-time limits in C# using UAC privilege elevation, native workstation lock APIs, and a dual-process anti-tamper watcher.",
-      stack: ["C#", "Windows API", "Systems Utility"],
+        "A stubborn little C# Windows tool I made for screen-time discipline. It grabs UAC admin rights, locks you out when your timer hits zero using Windows APIs, and runs a hidden watcher process so trying to force-quit it doesn't work either.",
+      stack: ["C#", "Windows API", "Desktop utility"],
       repoUrl: "https://github.com/alihammad-exe/Automatic_PC_Locker",
       liveUrl: ""
     },
@@ -79,8 +76,8 @@ const PORTFOLIO_DATA = {
       title: "ISO Voice Assistant",
       year: "2026",
       description:
-        "Runs a Python desktop voice assistant with speech recognition, text-to-speech, a live circular audio waveform visualizer, intent routing, and Gemini/Grok conversational fallback.",
-      stack: ["Python", "Speech Recognition", "Gemini / Grok API"],
+        "A Python voice assistant I built for my PF Lab. It listens over the mic, draws a live circular audio waveform, handles everyday voice commands, talks back with TTS, and falls back to Gemini or Grok when you just want to ask it something.",
+      stack: ["Python", "Speech", "Gemini / Grok"],
       repoUrl: "https://github.com/alihammad-exe/ISO",
       liveUrl: ""
     }
@@ -90,64 +87,61 @@ const PORTFOLIO_DATA = {
    * --------------------------------------------------------------------------
    * 3. Research Section
    * --------------------------------------------------------------------------
-   * Ready for future research papers: link each paper's GitHub repository in
-   * `githubRepo` and add detailed commentary inside `writeup`.
    */
   research: [
     {
       id: "res-001",
-      title: "Inductive Biases in First-Principles Classical ML",
-      status: "Active Study",
+      title: "Learning Classical ML by Writing It Without Libraries",
+      status: "Notes in progress",
       date: "2026",
       summary:
-        "Studying distance-metric sensitivity, class-imbalance behavior, and decision boundaries by building non-parametric learners without framework abstractions.",
+        "Looking closely at how distance metrics, weighting rules, and messy datasets actually push decision boundaries around when there's no framework hiding the math.",
       githubRepo: "https://github.com/alihammad-exe/knn_classifier_py",
       paperUrl: "",
-      topics: ["Machine Learning", "Python", "Evaluation"],
+      topics: ["Machine Learning", "Python"],
       writeup: [
-        "High-level frameworks make it easy to call `.fit()` without confronting how distance scaling, tie-breaking, and weighting rules shape predictions under noisy or imbalanced features.",
-        "This ongoing work pairs zero-dependency reference implementations with controlled evaluation experiments (confusion matrices, metric comparisons, and edge-case analysis).",
-        "When my formal paper draft and experiment suite are ready, the manuscript and reproduction scripts will be linked directly to its dedicated GitHub repository."
+        "When you just call `.fit()` in a big library, it's really easy to miss how small choices — like how you break ties, scale distances, or weight neighbors — change the whole prediction.",
+        "I've been keeping plain, dependency-free implementations alongside simple experiments (confusion matrices, side-by-side metric runs, and weird edge cases) so I actually build an intuition for them.",
+        "Once I finish a full paper draft and experiment suite, I'll link the repo and write up the findings right here."
       ]
     },
     {
       id: "res-002",
-      title: "Edge Liveness Verification via Blink Dynamics",
-      status: "Technical Notes",
+      title: "Fast Blink Liveness Checks on Regular Webcams",
+      status: "Field notes",
       date: "2026",
       summary:
-        "Evaluating Eye Aspect Ratio (EAR) blink timing alongside 128-D facial embeddings as a low-compute anti-spoofing gate on CPU-only webcams.",
+        "Testing Eye Aspect Ratio (EAR) blink timing next to 128-D face embeddings to catch photo spoofs on normal CPU-only laptops without heavy neural nets.",
       githubRepo: "https://github.com/alihammad-exe/Face_Recognition_-Attendandance_System",
       paperUrl: "",
-      topics: ["Computer Vision", "Anti-Spoofing", "dlib"],
+      topics: ["Computer Vision", "dlib"],
       writeup: [
-        "Deploying biometric verification on standard classroom or office hardware leaves little headroom for heavy depth-estimation transformers.",
-        "Temporal blink verification via facial landmarks provides a practical, low-latency liveness gate before identity matching and SQLite audit logging."
+        "If you're running face recognition on a regular classroom or office laptop, you don't really have the GPU budget for giant depth-estimation models.",
+        "Tracking a quick eye blink through facial landmarks turned out to be a simple, fast gate that catches printed photos and phone screens before logging attendance to SQLite."
       ]
     }
   ],
 
   /*
    * --------------------------------------------------------------------------
-   * 4. Public / Open Source Contributions
+   * 4. Open Source Contributions
    * --------------------------------------------------------------------------
-   * Highlights public repositories, community collaboration, and open tooling.
    */
   contributions: [
     {
-      project: "Public ML & Vision Repositories",
-      role: "Author & Maintainer",
-      period: "2025 — Present",
+      project: "Public Python & C# Repositories",
+      role: "Author",
+      period: "2025 — Now",
       description:
-        "Publishing documented Python and C# repositories on GitHub—covering from-scratch ML algorithms, anti-spoofing attendance pipelines, and Windows utilities.",
+        "I put my projects on GitHub with clear READMEs and setup instructions so anyone can clone them, read how they work, or learn from the mistakes I ran into.",
       url: "https://github.com/alihammad-exe?tab=repositories"
     },
     {
-      project: "Documentation & Issue Triage",
+      project: "Bug Reports, Fixes & Setup Notes",
       role: "Contributor",
-      period: "2025 — Present",
+      period: "2025 — Now",
       description:
-        "Sharing bug reports, Windows CMake/dlib build fixes, dependency pinning notes, and issue discussions across open-source developer repositories.",
+        "Commenting on issues, pinning down tricky Windows build headaches (like getting CMake and dlib to compile nicely), and sharing working setups across open-source repos.",
       url: "https://github.com/alihammad-exe"
     }
   ],
@@ -156,23 +150,22 @@ const PORTFOLIO_DATA = {
    * --------------------------------------------------------------------------
    * 5. Experience
    * --------------------------------------------------------------------------
-   * Academic and engineering milestones.
    */
   experience: [
     {
       role: "B.Sc. Computer Engineering",
       organization: "UET Lahore",
-      period: "Present",
+      period: "Now",
       description:
-        "Studying computer architecture, algorithms, operating systems, and software engineering while focusing independent work on AI, Machine Learning, and Deep Learning.",
+        "Learning the core fundamentals — computer architecture, algorithms, operating systems, and software engineering — while pushing most of my side projects toward AI, ML, and deep learning.",
       highlights: ["Computer Engineering", "AI / ML", "Deep Learning"]
     },
     {
-      role: "Software & AI Systems Developer",
-      organization: "GitHub / Open Source",
-      period: "2025 — Present",
+      role: "Independent Developer",
+      organization: "GitHub & Open Source",
+      period: "2025 — Now",
       description:
-        "Building and shipping applications across Python, C, C++, Java, and C#—from OpenCV/dlib biometrics and Gemini/Grok voice agents to Windows system utilities.",
+        "Shipping personal software in Python, C, C++, Java, and C#. Everything from webcam biometrics and voice assistants to Windows utilities and ML experiments.",
       highlights: ["Python", "C / C++ / C#", "PyTorch", "TensorFlow"]
     }
   ]

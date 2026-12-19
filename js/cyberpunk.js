@@ -36,14 +36,14 @@
    * --------------------------------------------------------------------------
    */
   const CONFIG = {
-    DPR_CAP: 2,
+    DPR_CAP: 1.5,
     MAX_DT: 0.05,
     RESIZE_DEBOUNCE_MS: 140,
 
     /* Rain layer counts (scaled modestly on narrow mobile viewports) */
-    RAIN_FAR_COUNT: 150,
-    RAIN_MID_COUNT: 95,
-    RAIN_NEAR_COUNT: 42,
+    RAIN_FAR_COUNT: 110,
+    RAIN_MID_COUNT: 76,
+    RAIN_NEAR_COUNT: 34,
     RAIN_SLANT: -0.17,
     CURSOR_WIND_RADIUS: 135,
     CURSOR_WIND_FORCE: 240,
@@ -295,6 +295,15 @@
     addHaze(width * 0.86, horizonY * 0.92, width * 0.34, PALETTE.amber, 0.15);
     addHaze(width * 0.28, horizonY * 0.98, width * 0.24, PALETTE.crimson, 0.12);
     addHaze(width * 0.72, horizonY * 0.98, width * 0.24, PALETTE.teal, 0.08);
+
+    /* Bake subtle monochrome film grain ONCE into sky cache (zero per-frame overhead) */
+    if (grainPattern) {
+      sctx.save();
+      sctx.globalAlpha = CONFIG.GRAIN_ALPHA;
+      sctx.fillStyle = grainPattern;
+      sctx.fillRect(0, 0, width, height);
+      sctx.restore();
+    }
   }
 
   /*
@@ -932,8 +941,8 @@
   function initScene() {
     width = window.innerWidth;
     height = window.innerHeight;
-    /* Cap DPR lower on narrow mobile viewports for locked 60 FPS & battery life */
-    const dprLimit = width < 640 ? 1.5 : CONFIG.DPR_CAP;
+    /* Cap DPR lower for locked 60 FPS across laptops & phones */
+    const dprLimit = width < 640 ? 1.25 : CONFIG.DPR_CAP;
     dpr = Math.min(window.devicePixelRatio || 1, dprLimit);
 
     canvas.width = Math.round(width * dpr);
@@ -1298,57 +1307,45 @@
       ctx.stroke();
     }
 
-    /* ---- 3-Layer Interactive Rain ---- */
-    ctx.lineCap = "round";
+    /* ---- 3-Layer Interactive Rain (Batched by layer & color: ~6 draw calls total) ---- */
+    const batches = [
+      { w: 0.7,  color: "rgba(0, 229, 255, 0.085)", paths: [] },
+      { w: 0.7,  color: "rgba(255, 158, 44, 0.075)", paths: [] },
+      { w: 1.0,  color: "rgba(0, 229, 255, 0.17)",  paths: [] },
+      { w: 1.0,  color: "rgba(255, 158, 44, 0.16)", paths: [] },
+      { w: 1.0,  color: "rgba(255, 42, 109, 0.15)", paths: [] },
+      { w: 1.35, color: "rgba(0, 229, 255, 0.27)",  paths: [] },
+      { w: 1.35, color: "rgba(255, 158, 44, 0.27)", paths: [] },
+      { w: 1.35, color: "rgba(180, 245, 255, 0.44)", paths: [] } /* lit by searchlight / cursor */
+    ];
+
+    const windR2 = CONFIG.CURSOR_WIND_RADIUS * CONFIG.CURSOR_WIND_RADIUS;
+    const dampX = animate ? Math.exp(-dt * 4.5) : 1;
+
     for (let i = 0; i < rainPool.length; i++) {
       const d = rainPool[i];
       if (animate) {
-        /* Gentle pointer wind deflection */
         if (pointerActive && d.layer >= 1) {
           const dx = d.x - smoothPointerX;
           const dy = d.y - smoothPointerY;
           const distSq = dx * dx + dy * dy;
-          if (distSq < CONFIG.CURSOR_WIND_RADIUS * CONFIG.CURSOR_WIND_RADIUS && distSq > 4) {
+          if (distSq < windR2 && distSq > 4) {
             const dist = Math.sqrt(distSq);
             const force = (1 - dist / CONFIG.CURSOR_WIND_RADIUS) * CONFIG.CURSOR_WIND_FORCE;
             d.vxOffset += (dx / dist) * force * dt + pointerVelX * 0.12 * dt;
           }
         }
-        d.vxOffset *= Math.exp(-dt * 4.5);
-
-        const vx = d.speed * CONFIG.RAIN_SLANT + d.vxOffset;
-        d.x += vx * dt;
+        d.vxOffset *= dampX;
+        d.x += (d.speed * CONFIG.RAIN_SLANT + d.vxOffset) * dt;
         d.y += d.speed * dt;
 
-        /* Puddle impact ripples */
         if (d.layer >= 1 && d.y >= horizonY && d.y < height - 4) {
           if (Math.random() < (d.layer === 2 ? 0.08 : 0.025)) {
             spawnRipple(d.x, rand(horizonY + 4, height - 6), d.rgb, d.layer === 2);
           }
         }
-
         if (d.y > height + 40) {
           resetDrop(d, false);
-        }
-      }
-
-      /* Dynamic illumination when passing through searchlights or near cursor */
-      let litAlpha = d.baseAlpha;
-      let strokeRgb = d.rgb;
-      if (d.layer >= 1) {
-        for (let l = 0; l < 2; l++) {
-          if (isInsideSearchlight(d.x, d.y, searchlights[l])) {
-            litAlpha = Math.min(0.62, litAlpha + 0.18);
-            strokeRgb = searchlights[l].rgb;
-            break;
-          }
-        }
-        if (pointerActive) {
-          const cdx = d.x - smoothPointerX;
-          const cdy = d.y - smoothPointerY;
-          if (cdx * cdx + cdy * cdy < 90 * 90) {
-            litAlpha = Math.min(0.68, litAlpha + 0.22);
-          }
         }
       }
 
@@ -1356,11 +1353,38 @@
       const tailX = d.x - d.length * vxRatio;
       const tailY = d.y - d.length;
 
-      ctx.strokeStyle = rgbStr(strokeRgb, litAlpha);
-      ctx.lineWidth = d.lineW;
+      let bIdx = 0;
+      if (d.layer === 0) {
+        bIdx = d.rgb === PALETTE.amber ? 1 : 0;
+      } else if (d.layer === 1) {
+        bIdx = d.rgb === PALETTE.amber ? 3 : d.rgb === PALETTE.crimson ? 4 : 2;
+      } else {
+        let lit = false;
+        if (pointerActive) {
+          const cdx = d.x - smoothPointerX;
+          const cdy = d.y - smoothPointerY;
+          lit = (cdx * cdx + cdy * cdy < 8100);
+        }
+        if (!lit && (isInsideSearchlight(d.x, d.y, searchlights[0]) || isInsideSearchlight(d.x, d.y, searchlights[1]))) {
+          lit = true;
+        }
+        bIdx = lit ? 7 : (d.rgb === PALETTE.amber ? 6 : 5);
+      }
+      batches[bIdx].paths.push(d.x, d.y, tailX, tailY);
+    }
+
+    ctx.lineCap = "round";
+    for (let b = 0; b < batches.length; b++) {
+      const batch = batches[b];
+      const pts = batch.paths;
+      if (pts.length === 0) continue;
+      ctx.strokeStyle = batch.color;
+      ctx.lineWidth = batch.w;
       ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(tailX, tailY);
+      for (let j = 0; j < pts.length; j += 4) {
+        ctx.moveTo(pts[j], pts[j + 1]);
+        ctx.lineTo(pts[j + 2], pts[j + 3]);
+      }
       ctx.stroke();
     }
 
@@ -1410,18 +1434,6 @@
       ctx.fillRect(sp.x - 1, sp.y - 1, 2.2, 2.2);
     }
     ctx.restore();
-
-    /* Subtle cinema film grain post-pass (pre-rendered 128x128 tile) */
-    if (grainPattern) {
-      ctx.save();
-      ctx.globalAlpha = CONFIG.GRAIN_ALPHA;
-      const gx = animate ? Math.floor(Math.random() * 128) : 0;
-      const gy = animate ? Math.floor(Math.random() * 128) : 0;
-      ctx.translate(-gx, -gy);
-      ctx.fillStyle = grainPattern;
-      ctx.fillRect(gx, gy, width + 128, height + 128);
-      ctx.restore();
-    }
   }
 
   /*

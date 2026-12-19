@@ -40,13 +40,13 @@
    * --------------------------------------------------------------------------
    */
   const CONFIG = {
-    DPR_CAP: 2,
+    DPR_CAP: 1.5,
     MAX_DT: 0.05,
     RESIZE_DEBOUNCE_MS: 140,
 
     /* Starfield density & parallax */
-    STAR_AREA_PER_STAR: 3600,
-    MAX_STARS: 380,
+    STAR_AREA_PER_STAR: 4200,
+    MAX_STARS: 300,
     HERO_STAR_RATIO: 0.022,
     PARALLAX_STRENGTH: 22,
     SCROLL_WARP_STRENGTH: 0.022,
@@ -680,8 +680,8 @@
   function initScene() {
     width = window.innerWidth;
     height = window.innerHeight;
-    /* Cap DPR lower on narrow mobile viewports for locked 60 FPS & battery life */
-    const dprLimit = width < 640 ? 1.5 : CONFIG.DPR_CAP;
+    /* Cap DPR lower for locked 60 FPS across laptops & phones */
+    const dprLimit = width < 640 ? 1.25 : CONFIG.DPR_CAP;
     dpr = Math.min(window.devicePixelRatio || 1, dprLimit);
 
     canvas.width = Math.round(width * dpr);
@@ -758,7 +758,9 @@
     }
     ctx.restore();
 
-    /* ---- 2. 4-Layer Spectral Starfield + Scroll Warp + Diffraction Spikes ---- */
+    /* ---- 2. 4-Layer Spectral Starfield (Zero per-star save/restore calls) ---- */
+    const glowDrawList = [];
+
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       if (animate) {
@@ -772,7 +774,6 @@
       const drawX = (s.x - normX * CONFIG.PARALLAX_STRENGTH * s.depth + width) % width;
       const drawY = (s.y - normY * CONFIG.PARALLAX_STRENGTH * s.depth + height) % height;
 
-      /* Organic dual-sine scintillation */
       let alpha = s.baseAlpha;
       if (animate) {
         const tw = Math.sin(elapsed * s.freq1 + s.phase1) * 0.19 +
@@ -780,7 +781,6 @@
         alpha = clamp(s.baseAlpha + tw + tabPulse * 0.08 * s.depth, 0.08, 1);
       }
 
-      /* Scroll-velocity vertical streak elongation */
       if (warpLen > 1.2 && s.layer >= 1) {
         const streak = warpLen * s.depth;
         ctx.strokeStyle = rgbStr(s.rgb, alpha * 0.85);
@@ -793,27 +793,30 @@
       }
 
       if (s.isHero) {
-        const sp = heroSpikeSprites[s.specIdx];
-        const sz = s.radius * 18;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(sp, drawX - sz * 0.5, drawY - sz * 0.5, sz, sz);
-        ctx.restore();
+        glowDrawList.push(heroSpikeSprites[s.specIdx], drawX, drawY, s.radius * 18, alpha);
       } else if (s.layer >= 2 && s.radius > 1.25) {
-        const sp = starGlowSprites[s.specIdx];
-        const sz = s.radius * 8.5;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.drawImage(sp, drawX - sz * 0.5, drawY - sz * 0.5, sz, sz);
-        ctx.restore();
+        glowDrawList.push(starGlowSprites[s.specIdx], drawX, drawY, s.radius * 8.5, alpha * 0.85);
       } else {
         ctx.fillStyle = rgbStr(s.rgb, alpha);
         ctx.beginPath();
         ctx.arc(drawX, drawY, s.radius, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    /* Single additive batch for all glowing / diffraction-spike stars */
+    if (glowDrawList.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let g = 0; g < glowDrawList.length; g += 5) {
+        const sp = glowDrawList[g];
+        const dx = glowDrawList[g + 1];
+        const dy = glowDrawList[g + 2];
+        const sz = glowDrawList[g + 3];
+        ctx.globalAlpha = glowDrawList[g + 4];
+        ctx.drawImage(sp, dx - sz * 0.5, dy - sz * 0.5, sz, sz);
+      }
+      ctx.restore();
     }
 
     /* ---- 3. Subtle Desktop Cursor Constellation Lines ---- */
