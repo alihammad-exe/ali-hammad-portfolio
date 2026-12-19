@@ -176,6 +176,45 @@
 
 /*
  * ----------------------------------------------------------------------------
+ * 5. WINTER ARC THEME (Colorful Icicle Lights & ASCII Snowfall)
+ * ----------------------------------------------------------------------------
+ * Serene deep winter night sky inspired by hanging colorful LED icicle lights
+ * and crisp drifting ASCII snow (no Santa/clipart). High WCAG AA+ contrast.
+ */
+[data-theme="winter-arc"] {
+  --bg-page: #040914;
+  --bg-surface: rgba(8, 16, 32, 0.84);
+  --bg-surface-hover: rgba(14, 26, 48, 0.92);
+  --bg-shell: rgba(5, 11, 22, 0.78);
+  --bg-shell-fallback: rgba(6, 12, 24, 0.9);
+  --shell-border: rgba(125, 211, 252, 0.22);
+  --shell-shadow: 0 22px 58px rgba(0, 0, 0, 0.5);
+  --shell-blur: 0px;
+
+  --grid-line: transparent;
+  --grid-line-major: transparent;
+
+  --text-primary: #f1f6fc;
+  --text-secondary: #cfe0f2;
+  --text-muted: #9eb4cc; /* ~8.6:1 contrast on #040914 */
+
+  --accent: #7dd3fc;
+  --accent-secondary: #fbbf24;
+  --accent-soft: rgba(125, 211, 252, 0.14);
+  --accent-text-glow: 0 0 10px rgba(125, 211, 252, 0.3);
+
+  --border-color: rgba(125, 211, 252, 0.18);
+  --border-strong: rgba(125, 211, 252, 0.52);
+  --avatar-ring: rgba(125, 211, 252, 0.5);
+
+  /* Crisp ice-blue & warm-gold chromatic glitch pair */
+  --glitch-a: #7dd3fc;
+  --glitch-b: #fbbf24;
+  --glitch-opacity: 0.82;
+}
+
+/*
+ * ----------------------------------------------------------------------------
  * 5. SUBTLE CSS CRT SCANLINES & VIGNETTE (Cyberpunk Only — Zero JS Loop)
  * ----------------------------------------------------------------------------
  * Uses a single fixed pseudo-element behind UI controls with pointer-events: none

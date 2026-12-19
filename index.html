@@ -43,7 +43,7 @@
   -->
   <script>
     (function () {
-      var themes = ["dark", "bright", "starry", "cyberpunk"];
+      var themes = ["dark", "bright", "starry", "cyberpunk", "winter-arc"];
       var pick = themes[Math.floor(Math.random() * themes.length)];
       document.documentElement.setAttribute("data-theme", pick);
     })();
@@ -57,6 +57,8 @@
   -->
   <canvas id="starfield" aria-hidden="true"></canvas>
   <canvas id="cyberpunk-canvas" aria-hidden="true"></canvas>
+  <canvas id="winter-canvas" aria-hidden="true"></canvas>
+  <canvas id="winter-snow-front" aria-hidden="true"></canvas>
 
   <main class="page-shell">
     <!--
@@ -83,7 +85,7 @@
         <div class="identity-meta">
           <h1 id="profile-name" data-text="Ali Hammad">Ali Hammad</h1>
           <p class="identity-role" id="profile-role">
-            Computer Engineering student at UET Lahore · Learning AI/ML &amp; software design
+            Computer Engineering student at UET Lahore · building AI tools &amp; software
           </p>
         </div>
       </div>
@@ -230,13 +232,15 @@
       2. js/data.js      -> Content & GitHub projects/research data
       3. js/starfield.js -> Animated night sky engine (Starry theme)
       4. js/cyberpunk.js -> Blade Runner neon rain engine (Cyberpunk theme)
-      5. js/jazz.js      -> 3-minute atmospheric saxophone engine (Music control)
-      6. js/app.js       -> Tab router, theme engine, and DOM renderer
+      5. js/winter.js    -> Colorful icicle lights & ASCII snow (Winter Arc)
+      6. js/jazz.js      -> 3-minute atmospheric saxophone engine (Music control)
+      7. js/app.js       -> Tab router, theme engine, and DOM renderer
   -->
   <script src="js/themes.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/starfield.js" defer></script>
   <script src="js/cyberpunk.js" defer></script>
+  <script src="js/winter.js" defer></script>
   <script src="js/jazz.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

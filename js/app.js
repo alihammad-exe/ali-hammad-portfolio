@@ -66,7 +66,8 @@
         dark: "#0d1015",
         bright: "#f7f8fa",
         starry: "#02040a",
-        cyberpunk: "#02050c"
+        cyberpunk: "#02050c",
+        "winter-arc": "#040914"
       };
       metaTheme.setAttribute("content", themeColors[matched.id] || "#0d1015");
     }
@@ -74,6 +75,10 @@
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
       const isSelected = btn.getAttribute("data-theme-choice") === matched.id;
       btn.setAttribute("aria-pressed", String(isSelected));
+      /* Keep the active pill visible on narrow mobile scrollable strips */
+      if (isSelected && btn.scrollIntoView) {
+        btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      }
     });
 
     const footerTheme = document.getElementById("footer-theme-label");
@@ -96,6 +101,14 @@
         window.CyberpunkController.stop();
       }
     }
+
+    if (window.WinterController) {
+      if (matched.scene === "winter-arc") {
+        window.WinterController.start();
+      } else {
+        window.WinterController.stop();
+      }
+    }
   }
 
   function pulseActiveScene() {
@@ -104,6 +117,8 @@
       window.CyberpunkController.pulse();
     } else if (currentTheme === "starry" && window.StarfieldController && window.StarfieldController.pulse) {
       window.StarfieldController.pulse();
+    } else if (currentTheme === "winter-arc" && window.WinterController && window.WinterController.pulse) {
+      window.WinterController.pulse();
     }
   }
 
