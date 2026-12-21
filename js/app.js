@@ -439,29 +439,37 @@
 
   /*
    * --------------------------------------------------------------------------
-   * 9. Live Visitor Counter (Starts at 780, Increments Only on Open / Reload)
+   * 9. Live Visitor Counter (Starts at 1,000; +1 Per Tab Session)
    * --------------------------------------------------------------------------
-   * Runs once on DOMContentLoaded so switching themes, playing music, or
-   * changing tabs NEVER increments the counter.
-   * Uses CounterAPI (global count across visitors) with a localStorage fallback
-   * for offline/ad-blocked browsers. Always formats as pure comma numbers.
+   * - Opening the site in a new tab/window increments the global counter by 1.
+   * - Reloading the same tab does NOT increment (tracked via sessionStorage).
+   * - Closing the tab and reopening clears sessionStorage, so it +1s again.
+   * - Switching themes, playing music, or changing tabs never increments it.
+   * - Uses localStorage purely as an offline fallback.
    */
   function initVisitorCounter() {
     const stampEl = document.getElementById("footer-stamp");
     if (!stampEl) return;
 
-    const BASE_COUNT = 780;
-    /* Offset accounts for the 2 live verification hits already recorded */
-    const BASE_OFFSET = BASE_COUNT - 2;
+    const BASE_COUNT = 1000;
+    const SESSION_KEY = "ali-portfolio-session-counted";
     const STORAGE_KEY = "ali-portfolio-visitor-count";
-    const API_URL = "https://countapi.mileshilliard.com/api/v1/hit/ali-x-pages-dev-visits";
+    const COUNTER_KEY = "alihammad-exe-github-io-visits";
+    const HIT_URL = `https://countapi.mileshilliard.com/api/v1/hit/${COUNTER_KEY}`;
+    const GET_URL = `https://countapi.mileshilliard.com/api/v1/get/${COUNTER_KEY}`;
     const formatter = new Intl.NumberFormat("en-US");
 
     const renderCount = (value) => {
       stampEl.textContent = `Visitors: ${formatter.format(value)}`;
     };
 
-    /* Show last known count briefly while live API responds (no blind local increment) */
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch (_) {
+      /* Ignore storage restrictions */
+    }
+
     let fallbackCount = BASE_COUNT;
     try {
       const saved = parseInt(localStorage.getItem(STORAGE_KEY) || "", 10);
@@ -469,28 +477,31 @@
         fallbackCount = saved;
       }
     } catch (_) {
-      /* Ignore storage restrictions (e.g. strict incognito) */
+      /* Ignore storage restrictions */
     }
 
     renderCount(fallbackCount);
 
-    /* Increment & fetch the real global count shared across all browsers & devices */
-    if (typeof fetch === "function") {
-      fetch(API_URL, { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data && typeof data.value === "number" && Number.isFinite(data.value)) {
-            const globalCount = Math.max(BASE_COUNT, BASE_OFFSET + data.value);
-            renderCount(globalCount);
-            try {
-              localStorage.setItem(STORAGE_KEY, String(globalCount));
-            } catch (_) {}
-          }
-        })
-        .catch(() => {
-          /* Keep last known count if completely offline or blocked */
-        });
-    }
+    if (typeof fetch !== "function") return;
+
+    const url = alreadyCounted ? GET_URL : HIT_URL;
+    fetch(url, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.value === "number" && Number.isFinite(data.value)) {
+          const globalCount = BASE_COUNT + Math.max(0, data.value - 1);
+          renderCount(globalCount);
+          try {
+            localStorage.setItem(STORAGE_KEY, String(globalCount));
+            if (!alreadyCounted) {
+              sessionStorage.setItem(SESSION_KEY, "1");
+            }
+          } catch (_) {}
+        }
+      })
+      .catch(() => {
+        /* Keep fallbackCount if completely offline or blocked */
+      });
   }
 
   /*
