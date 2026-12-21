@@ -426,7 +426,7 @@
 
     const updateUI = (playing) => {
       btn.setAttribute("aria-pressed", String(playing));
-      btn.setAttribute("aria-label", playing ? "Mute music" : "Play Blinding Lights (1:20–2:20)");
+      btn.setAttribute("aria-label", playing ? "Mute jazz music" : "Play 3-minute atmospheric saxophone jazz");
       speaker.hidden = !playing;
     };
 

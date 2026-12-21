@@ -34,17 +34,14 @@
    * TUNING CONSTANTS
    * --------------------------------------------------------------------------
    */
-  const DURATION_SEC = 60;        /* Exact 1-minute clip (1:20 -> 2:20) */
-  const START_OFFSET_SEC = 80;    /* Start playback at 1:20 (80 seconds) */
-  const FADE_IN_SEC = 2.5;        /* Gentle natural fade-in at start */
-  const FADE_OUT_SEC = 3.5;       /* Smooth atmospheric fade-out at end */
-  const BPM = 114;                /* Fallback synth groove tempo */
+  const DURATION_SEC = 180;       /* Exact 3-minute runtime */
+  const FADE_OUT_SEC = 6.0;       /* Smooth atmospheric fade-out at end */
+  const BPM = 114;                /* Hypnotic deep-house / nu-jazz tempo */
   const BEAT_SEC = 60 / BPM;      /* ~0.5263s per beat */
   const STEP_SEC = BEAT_SEC / 4;  /* 16th-note resolution (~0.1316s) */
   const LOOKAHEAD_MS = 80;        /* Scheduler wake interval */
   const SCHEDULE_AHEAD_SEC = 0.38;/* How far ahead to queue audio events */
-  /* Drop licensed "Blinding Lights" MP3 at assets/blinding-lights.mp3 to play from 1:20–2:20 */
-  const CUSTOM_AUDIO_URL = "assets/blinding-lights.mp3";
+  const CUSTOM_AUDIO_URL = "";    /* Optional: e.g. "assets/sax-track.mp3" */
 
   /*
    * --------------------------------------------------------------------------
@@ -752,7 +749,33 @@
     }
   }
 
-  function startSynthFallback() {
+  function startPlayback() {
+    stopPlayback();
+    isPlaying = true;
+    notify(true);
+
+    /* Optional real MP3 override if user sets CUSTOM_AUDIO_URL */
+    if (CUSTOM_AUDIO_URL) {
+      customAudio = new Audio(CUSTOM_AUDIO_URL);
+      customAudio.volume = 0.85;
+      customAudio.loop = true;
+      customAudio.play().catch(() => stopPlayback());
+
+      fadeTimer = window.setTimeout(() => {
+        const step = () => {
+          if (!customAudio || !isPlaying) return;
+          customAudio.volume = Math.max(0, customAudio.volume - 0.03);
+          if (customAudio.volume > 0.01) {
+            window.setTimeout(step, 180);
+          }
+        };
+        step();
+      }, (DURATION_SEC - FADE_OUT_SEC) * 1000);
+
+      stopTimer = window.setTimeout(stopPlayback, DURATION_SEC * 1000);
+      return;
+    }
+
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
       stopPlayback();
@@ -771,103 +794,15 @@
     }
 
     busNodes = createSessionBus(audioCtx);
-    const now = audioCtx.currentTime;
-    try {
-      busNodes.master.gain.cancelScheduledValues(now);
-      busNodes.master.gain.setValueAtTime(0.0001, now);
-      busNodes.master.gain.linearRampToValueAtTime(0.92, now + FADE_IN_SEC);
-      busNodes.master.gain.setValueAtTime(0.92, now + Math.max(FADE_IN_SEC, DURATION_SEC - FADE_OUT_SEC));
-      busNodes.master.gain.linearRampToValueAtTime(0.0001, now + DURATION_SEC);
-    } catch (_) {}
-
-    playStartTime = now + 0.05;
+    playStartTime = audioCtx.currentTime + 0.05;
     nextStepTime = playStartTime;
     currentStep = 0;
 
     runScheduler();
     schedulerTimer = window.setInterval(runScheduler, LOOKAHEAD_MS);
 
-    /* Safety auto-stop right at 1:00 (hides speaker icon automatically) */
+    /* Safety auto-stop right at 3:00 (hides speaker icon automatically) */
     stopTimer = window.setTimeout(stopPlayback, DURATION_SEC * 1000 + 150);
-  }
-
-  function startPlayback() {
-    stopPlayback();
-    isPlaying = true;
-    notify(true);
-
-    /* Try playing the 1:20–2:20 clip of Blinding Lights with smooth natural fades */
-    if (CUSTOM_AUDIO_URL) {
-      const targetVol = 0.82;
-      const audio = new Audio(CUSTOM_AUDIO_URL);
-      customAudio = audio;
-      audio.preload = "auto";
-      audio.volume = 0;
-      audio.loop = false;
-
-      let fellBack = false;
-      const fallbackOnce = () => {
-        if (fellBack || !isPlaying || customAudio !== audio) return;
-        fellBack = true;
-        customAudio = null;
-        startSynthFallback();
-      };
-
-      audio.addEventListener("error", fallbackOnce, { once: true });
-
-      const beginClip = () => {
-        if (!isPlaying || customAudio !== audio) return;
-        try {
-          if (Number.isFinite(audio.duration) && audio.duration > START_OFFSET_SEC) {
-            audio.currentTime = START_OFFSET_SEC;
-          }
-        } catch (_) {}
-
-        audio.play().then(() => {
-          if (!isPlaying || customAudio !== audio) return;
-
-          /* Smooth cosine-eased fade-in over FADE_IN_SEC (zero jitter, light 50ms interval) */
-          const fadeInStart = performance.now();
-          const fadeInTimer = window.setInterval(() => {
-            if (!isPlaying || customAudio !== audio) {
-              window.clearInterval(fadeInTimer);
-              return;
-            }
-            const t = Math.min(1, (performance.now() - fadeInStart) / (FADE_IN_SEC * 1000));
-            const eased = 0.5 - 0.5 * Math.cos(t * Math.PI);
-            audio.volume = targetVol * eased;
-            if (t >= 1) window.clearInterval(fadeInTimer);
-          }, 50);
-
-          /* Smooth cosine-eased fade-out over FADE_OUT_SEC before stopping at 2:20 */
-          fadeTimer = window.setTimeout(() => {
-            const startVol = audio.volume || targetVol;
-            const fadeOutStart = performance.now();
-            const fadeOutTimer = window.setInterval(() => {
-              if (!isPlaying || customAudio !== audio) {
-                window.clearInterval(fadeOutTimer);
-                return;
-              }
-              const t = Math.min(1, (performance.now() - fadeOutStart) / (FADE_OUT_SEC * 1000));
-              const eased = 0.5 + 0.5 * Math.cos(t * Math.PI);
-              audio.volume = Math.max(0, startVol * eased);
-              if (t >= 1) window.clearInterval(fadeOutTimer);
-            }, 50);
-          }, Math.max(0, (DURATION_SEC - FADE_OUT_SEC) * 1000));
-
-          stopTimer = window.setTimeout(stopPlayback, DURATION_SEC * 1000 + 120);
-        }).catch(fallbackOnce);
-      };
-
-      if (audio.readyState >= 1) {
-        beginClip();
-      } else {
-        audio.addEventListener("loadedmetadata", beginClip, { once: true });
-      }
-      return;
-    }
-
-    startSynthFallback();
   }
 
   /*
