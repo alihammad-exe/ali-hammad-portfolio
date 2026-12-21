@@ -142,36 +142,39 @@
  * Smoked-glass reading scrim keeps Inter / JetBrains Mono razor sharp over rain.
  */
 [data-theme="cyberpunk"] {
-  --bg-page: #02050c;
-  --bg-surface: rgba(7, 14, 26, 0.84);
-  --bg-surface-hover: rgba(12, 24, 40, 0.92);
-  --bg-shell: rgba(3, 8, 16, 0.82);
-  --bg-shell-fallback: rgba(4, 8, 18, 0.9);
-  --shell-border: rgba(0, 229, 255, 0.22);
-  --shell-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+  --bg-page: #03040c;
+  --bg-surface: rgba(8, 12, 26, 0.84);
+  --bg-surface-hover: rgba(16, 20, 42, 0.92);
+  --bg-shell: rgba(5, 7, 18, 0.82);
+  --bg-shell-fallback: rgba(5, 7, 18, 0.92);
+  --shell-border: rgba(0, 240, 255, 0.3);
+  --shell-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(0, 240, 255, 0.08),
+    inset 0 1px 0 rgba(255, 46, 136, 0.22);
   --shell-blur: 0px;
 
   --grid-line: transparent;
   --grid-line-major: transparent;
 
-  --text-primary: #f6efe6;
-  --text-secondary: #d8c8b8;
-  --text-muted: #b09e8e; /* ~7.5:1 contrast on #02050c */
+  --text-primary: #f5f2ff;
+  --text-secondary: #d4cce8;
+  --text-muted: #a69cc2;
 
-  --accent: #ff9e2c;
-  --accent-secondary: #00e5ff;
-  --accent-crimson: #ff2a6d;
-  --accent-soft: rgba(255, 158, 44, 0.14);
-  --accent-text-glow: 0 0 10px rgba(255, 158, 44, 0.36);
+  --accent: #00f0ff;
+  --accent-secondary: #ff2e88;
+  --accent-crimson: #ff2e88;
+  --accent-soft: rgba(0, 240, 255, 0.14);
+  --accent-text-glow: 0 0 12px rgba(0, 240, 255, 0.42);
 
-  --border-color: rgba(0, 229, 255, 0.2);
-  --border-strong: rgba(255, 158, 44, 0.62);
-  --avatar-ring: #ff9e2c;
+  --border-color: rgba(0, 240, 255, 0.2);
+  --border-strong: rgba(255, 46, 136, 0.65);
+  --avatar-ring: #00f0ff;
 
-  /* Blade Runner amber / holo-cyan glitch pair */
-  --glitch-a: #ff9e2c;
-  --glitch-b: #00e5ff;
-  --glitch-opacity: 0.94;
+  /* Neo-Tokyo cryo-cyan / electric-magenta glitch pair */
+  --glitch-a: #00f0ff;
+  --glitch-b: #ff2e88;
+  --glitch-opacity: 0.96;
 }
 
 /*
